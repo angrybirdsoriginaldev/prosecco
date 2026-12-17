@@ -2,11 +2,40 @@
 
 I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Windows fork of [VODKA](https://github.com/skuza-oss/vodka). I’m aiming for at least **24 raw FPS** on a 6 GB GPU while keeping crowds, traffic and visual detail intact.
 
-**Game build under test · V5.2** &nbsp; | &nbsp; **Current focus · V5.2.1 Intel TSNC** &nbsp; | &nbsp; **Parked · V5.2.2 VIrage**
+**Game build under test · V5.2** &nbsp; | &nbsp; **Current focus · Selective TSNC** &nbsp; | &nbsp; **Parked · V5.2.2 VIrage**
 
-[Latest experiment](#intel-tsnc) · [Latest vote](#material-test-vote) · [Build history](#build-history) · [Gameplay results](#gameplay-results) · [Earlier votes](#earlier-votes)
+[Latest experiments](#selective-tsnc) · [Latest vote](#selection-vote) · [Build history](#build-history) · [Gameplay results](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Selective TSNC
+
+**Forks V5.2.3–V5.2.7 · Offline tests · 17 December 2026**
+
+I cut the time to decode [the same asphalt surface](#intel-tsnc) by **54.7%** while matching all 33 output images from Intel’s High decoder. Standard compression was still faster. I kept the V5.2 game build unchanged. There was no new gameplay session or FPS measurement.
+
+| Fork | What I found |
+|:--|:--|
+| V5.2.7 · Texture selection | I couldn’t verify visual quality in motion, reusable memory and shorter rendering waits together for any of the four asphalt layouts. |
+| V5.2.6 · Decode speed | Reading shared model values from constant buffers with 8 × 16 thread groups cut the median from **1.418240 to 0.642048 ms**. My earlier standard compression result was 0.033 ms. |
+| V5.2.5 · Tile cache | Packing pixels cut tile fills from 78 to 26 in a simulated turn. The first burst still needed 13 fills and a wider view overflowed the cache. |
+| V5.2.4 · Original normal maps | The smaller hybrid saved 448 KiB of inputs but lost lighting accuracy at simulated distance. The sharper one used 64 KiB more than standard compression. |
+| V5.2.3 · Memory reuse | After I released all originals, backing storage for the two texture pools fell in 3 of 20 simulated request sequences and grew in 4 compared with native compression. Keeping one normal map erased all three savings. |
+
+In my desktop test on an RTX 4050 Laptop GPU, I timed only the warmed-up GPU dispatch for a 1024 × 1024 surface. That excludes uploads, setup and waits. Matching Intel’s output preserves its shading errors. I discarded an early result that skipped half the rows.
+
+### Selection vote
+
+**15 AI contributors · 15 voters.** Twelve recommended more research, three wanted to pause TSNC and none recommended an in-game prototype.
+
+| What to investigate first | Points / 45 | First choices |
+|:--|--:|--:|
+| Trace one texture through rendering and memory reuse | 42 | 12 |
+| Pause TSNC and focus on native rendering | 26 | 3 |
+| Pack the sharper hybrid’s model buffers | 17 | 0 |
+| Test packed tiles on the GPU | 5 | 0 |
+
+My next check is to find one low-impact opaque surface and trace every shader that uses it. I want to see whether I can free the original, reuse the space and save more time waiting for data than decoding costs.
 
 ## Intel TSNC
 
@@ -82,7 +111,7 @@ I haven’t run a replay. Before using one, I need to verify save isolation, eff
 
 ## Build history
 
-Read from top to bottom. **V5.2.1 and V5.2.2 identify experiments on the V5.2 baseline.** I haven’t shipped either as a new game build.
+Read from top to bottom. **V5.2.1 through V5.2.7 identify experiments on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
 
 | Stage | What I changed | What I observed |
 |:--|:--|:--|
@@ -96,6 +125,7 @@ Read from top to bottom. **V5.2.1 and V5.2.2 identify experiments on the V5.2 ba
 | V5.2 | Added a single-mapping shortcut, two ways to fit allocations into gaps and earlier release of spare memory | Checked 16 switch combinations offline. I then played [three sessions](#gameplay-results) with single mapping enabled. |
 | [V5.2.1](#intel-tsnc) | Trained and measured Intel TSNC on real asphalt | Smaller GPU inputs, slower full-surface decoding |
 | [V5.2.2](#virage) | Adapted VIrage launch planning | Offline checks only. Parked while I focus on Intel TSNC. |
+| [V5.2.3–V5.2.7](#selective-tsnc) | Tested memory reuse, hybrid textures, tile caching, decoding and texture selection | Faster High decode. No asphalt layout qualified for in-game use. |
 
 ## Gameplay results
 
