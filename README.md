@@ -67,6 +67,14 @@ All 15 AI reviewers ranked switching off detailed GPU timing first.
 | Group graphics work offline | 19 |
 | Enable the shorter texture cleanup search | 0 |
 
+## Intel TSNC texture compression
+
+**I’m keeping the existing renderer. I haven’t integrated TSNC.** I ran Intel’s fallback decoder on an RTX 4050 Laptop GPU. With strict arithmetic, all 768 synthetic results matched my CPU reference. The uniform inputs could hide swapped texture channels. I haven’t tested a trained material or measured a gameplay benefit.
+
+In an earlier research vote separate from the gameplay votes above, all 15 AI reviewers contributed and voted. Checking eligible texture memory came first with 41 of 45 points and 11 first choices. Work on the existing renderer scored 34, a trained material comparison 15 and an optional prototype 0.
+
+I found a candidate world-surface shader in 341 of 454 detailed V5.2 graphics reports. That counts appearances in a timing list. It tells me nothing about how many textures I could replace. Other shaders may still need the originals. **Potential savings remain unknown.** My next check is to link a material to the memory I could actually free. I’d also need to verify detail in motion, GPU time and net memory savings before considering integration.
+
 ## Credits
 
 Prosecco is an independent City Lab project. Credit to skuza and the [VODKA and larp contributors](https://github.com/skuza-oss/vodka#license-and-credits). VODKA is licensed under GPL-3.0-or-later.
