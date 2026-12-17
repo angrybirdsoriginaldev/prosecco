@@ -1,6 +1,6 @@
 # Prosecco
 
-I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Windows fork of [VODKA](https://github.com/skuza-oss/vodka). I’m aiming for at least **24 raw FPS** on a 6 GB GPU while keeping crowds, traffic and visual detail intact.
+I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Windows fork of [VODKA](https://github.com/skuza-oss/vodka). My main goal is **a stable 30 raw FPS** on a 6 GB GPU while keeping crowds, traffic and visual detail intact. I want to sustain that frame rate while driving, exploring on foot, moving indoors and fighting. A session average of 30 FPS alone wouldn’t meet that goal.
 
 **Game build under test · V5.2** &nbsp; | &nbsp; **Current focus · Selective TSNC** &nbsp; | &nbsp; **Parked · V5.2.2 VIrage**
 
@@ -138,7 +138,7 @@ I test driving, on-foot exploration, interiors and combat. Separate sessions cov
 | V5.2 · 2. Timing off | 8m 48s | 21.08 | 42.0 | 75.10% | 15.88 FPS |
 | V5.2 · 3. Light Monitoring | 14m 21s | 20.89 | 41.7 | 56.73% | 14.16 FPS |
 
-More frames met my 24 FPS target in Light Monitoring, yet long pauses became more frequent. Small differences between the last two runs reversed when I changed how closely I matched their workloads. I can’t attribute a gain or loss to monitoring.
+I keep the 24 FPS threshold for comparison with earlier tests. In Light Monitoring, a smaller share of frames fell below that threshold, yet long pauses became more frequent. Small differences between the last two runs reversed when I changed how closely I matched their workloads. I can’t attribute a gain or loss to monitoring.
 
 <details>
 <summary>V5.2 session notes · settings, coverage and long frames</summary>
