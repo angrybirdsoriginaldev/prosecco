@@ -14,7 +14,7 @@ I test performance in normal play, including driving, exploring on foot, enterin
 
 | Build | What changed | Test result |
 |:--|:--|:--|
-| **V5.2** | A shortcut for single memory mappings, two strategies for fitting allocations into gaps and earlier release of spare memory | I checked 16 switch combinations offline. With the mapping shortcut enabled, I saw **22.73 raw FPS** with detailed GPU timing on and **21.08** with it off in separate sessions. |
+| **V5.2** | A shortcut for single memory mappings, two strategies for fitting allocations into gaps and earlier release of spare memory | I checked 16 switch combinations offline. With the mapping shortcut enabled, I saw **22.73 raw FPS** with detailed timing, **21.08** with timing off and **20.89** with Light Monitoring in separate sessions. |
 | **V5.1** | GPU timing, missing draw counts, texture detail tracking and an optional shorter cleanup search | Four combinations checked offline. No separate gameplay score. |
 | **V5** | Moved to VODKA 0.7.7. Adopted adaptive drawing submissions and kept the V4 geometry changes | **26.51 raw FPS** during mixed play at DLSS Quality. |
 | **V4** | Smaller 256 KiB geometry blocks, brief reuse of an empty block and shared full-precision positions for ray tracing | **25.48 raw FPS** during mixed play. One busy sample needed about 99 MiB less geometry space. |
@@ -32,8 +32,30 @@ These are observations from separate sessions. The routes, gameplay and settings
 | V5 | 14m 24s | 26.51 | 53.0 | 29.67% | 19.23 FPS |
 | V5.2 · timing on | 26m 37s | 22.73 | 45.4 | 60.19% | 17.04 FPS |
 | V5.2 · timing off | 8m 48s | 21.08 | 42.0 | 75.10% | 15.88 FPS |
+| V5.2 · Light Monitoring | 14m 21s | 20.89 | 41.7 | 56.73% | 14.16 FPS |
 
-### V5.2 · 17 December 2026
+### Light Monitoring · 17 December 2026
+
+**More frames met my 24 FPS target, but long pauses became more frequent.** I counted 422 intervals of at least 100 ms, or 29.4 per scored minute, up from 7.8 with timing off. I kept detailed GPU timing off and disabled extra diagnostics for this third run. That also cost me the exact counts of skipped graphics commands.
+
+I kept 1080p output, XeSS 2×, 40% draw distance, 75% crowds and 75% traffic. I switched between DLSS Quality and Balanced three times and changed cameras six times. Both my best and worst continuous half minutes came on Balanced, at 27.56 and 14.16 raw FPS. I can’t separate the effects of monitoring, scaling and the changing scenes.
+
+I scored 171 of 200 reports, including lighter scenes and settings changes. The other 29 lacked frame generation inputs and five also overlapped pauses. I kept continuous windows within one settings period and excluded gaps. I can’t score the police chase or combat separately.
+
+### What I’ll check next
+
+I’ll check offline whether VIrage can replay the same camera path with my launcher. Small FPS differences reversed when I changed how closely I matched the two runs. Repeating a view could help separate route differences from monitoring costs. I’ll check save isolation, settings, raw frame counts and playback overhead before relying on it. I’ll keep normal mixed play to cover situations a camera path could miss.
+
+All 15 AI reviewers contributed and all 15 voted on test order. I haven’t changed any defaults.
+
+| Investigation after Light Monitoring | Points out of 45 | First choices |
+|:--|--:|--:|
+| Check VIrage compatibility offline | 34 | 6 |
+| Repeat normal play at fixed DLSS Quality | 26 | 4 |
+| Trace graphics costs by category | 21 | 3 |
+| Check which textures Intel TSNC could replace | 9 | 2 |
+
+### Earlier V5.2 sessions · 17 December 2026
 
 My first V5.2 session was slower than V5 overall. Comparing similar workloads narrowed the gap. For the second session I switched off detailed GPU timing and kept basic performance tracking on. I started both runs at 1080p with DLSS Quality (720p input), XeSS 2× frame generation, 40% draw distance, 75% crowds and 65% traffic.
 
@@ -48,8 +70,6 @@ I kept lighter scenes in both scores. With timing on, 318 of 461 reports counted
 Both sessions recorded skipped graphics commands. All 16 indirect command failures in the second run fell in one short report during the slowest half minute. I traced the failure path and found no automatic retry there. The records can’t tell me whether another pass covered the same pixels or whether anything disappeared on screen.
 
 I compared 29 pairs of reports from the first run with similar draw counts and memory pressure. Of the average 2.26 ms difference in graphics time per frame, 1.22 ms remained unclassified. Building ray-tracing structures accounted for about 0.13 ms. I can’t tell whether that work was avoidable because the scenes and geometry could differ.
-
-**Next I’ll investigate the cost of basic diagnostics.** They stayed on in both sessions, even with detailed GPU timing off. This offline work didn’t change the fork or any switches. I haven’t held a new vote.
 
 ### Earlier vote · after timing off
 
@@ -81,7 +101,11 @@ I then tested Intel’s FP16 decoder on a 512 × 512 synthetic tile I created wi
 
 In an earlier research vote separate from the gameplay votes above, all 15 AI reviewers contributed and voted. Checking eligible texture memory came first with 41 of 45 points and 11 first choices. Work on the existing renderer scored 34, a trained material comparison 15 and an optional prototype 0.
 
-I found a candidate world-surface shader in 341 of 454 detailed V5.2 graphics reports. Neither session showed which textures I could retire or how much GPU memory that would free. Other shaders may still need the originals. **Net memory savings remain unknown.** Before considering integration, I’d need to trace one material through its allocations, measure total memory and GPU time, and check detail in motion.
+I found a candidate world-surface shader in 341 of 454 detailed V5.2 graphics reports. None of the three sessions showed which textures I could retire. **Net memory savings remain unknown.**
+
+During Light Monitoring, 57 of 60 GPU memory readings in scored play were at or above budget. I modelled replacing half the occupied texture pool at half the original size, with 8 MiB of overhead. If I could free every replaced original, the median saving would be 203 MiB and 10 of those 57 readings would fall below budget. If other shaders kept a quarter of the original bytes in use, the saving would drop to 97 MiB and only two readings would fall below budget.
+
+Both scenarios assume the GPU releases all memory from retired textures. Neither would bring any of the 19 readings in the final Balanced stretch below budget. Smaller savings might still prevent a reload. I’d need to measure actual memory use, transfer delays and frame time, then verify detail in motion.
 
 ## Credits
 
