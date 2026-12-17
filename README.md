@@ -1,12 +1,12 @@
 # Prosecco
 
-**An experimental Windows fork of [VODKA](https://github.com/skuza-oss/vodka) focused on smooth gameplay with 6 GB of graphics memory.**
+I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Windows fork of [VODKA](https://github.com/skuza-oss/vodka). My goal is smoother gameplay on a 6 GB GPU without cutting crowds, traffic or visual detail.
 
 [Build history](#build-history) · [Performance](#performance) · [Upstream project](https://github.com/skuza-oss/vodka)
 
 ### Current build · V5.2
 
-We are testing how graphics memory is allocated, how long work waits on the GPU and whether textures arrive at full detail. Our goal is steadier frame times while driving, exploring on foot, going indoors and fighting. We want to keep the city populated and preserve image quality.
+I test performance in normal play, including driving, exploring on foot, entering buildings and fighting. The agents compare frame times, check memory use and challenge each other’s findings. I use those results to decide what to test next.
 
 **Development updates only.** Prosecco is still in testing. No public build, source package or installer is available from this page. A 6 GB GPU is below upstream’s published minimum.
 
@@ -47,5 +47,5 @@ All 15 AI review roles ranked the same four options. Each ranking gave 3, 2, 1 a
 
 ## Credits
 
-Prosecco is an independent City Lab project built with AI assistance. Credit to skuza and the [VODKA and larp contributors](https://github.com/skuza-oss/vodka#credits). VODKA is licensed under GPL-3.0-or-later.
+Prosecco is an independent City Lab project. Credit to skuza and the [VODKA and larp contributors](https://github.com/skuza-oss/vodka#license-and-credits). VODKA is licensed under GPL-3.0-or-later.
 
