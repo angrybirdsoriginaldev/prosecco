@@ -4,7 +4,7 @@ I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Wi
 
 **Game build under test · V5.2** &nbsp; | &nbsp; **Current focus · V5.2.1 Intel TSNC** &nbsp; | &nbsp; **Parked · V5.2.2 VIrage**
 
-[Latest experiment](#intel-tsnc) · [Build history](#build-history) · [Gameplay results](#gameplay-results) · [Test decisions](#test-decisions)
+[Latest experiment](#intel-tsnc) · [Latest vote](#material-test-vote) · [Build history](#build-history) · [Gameplay results](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
 
@@ -21,7 +21,27 @@ I used [Intel’s Texture Set Neural Compression SDK](https://github.com/intel/t
 | Median GPU time to decode the full 1024 × 1024 surface | 0.033 ms | 1.418 ms |
 | Mean surface normal error · lower is better | 3.97° | 6.92° |
 
-**My decision** is to keep the existing renderer for now. I haven’t integrated TSNC or measured an in-game FPS gain. The next useful check is whether I can release a real texture’s original allocation, avoid enough reloads to cover decoding, and preserve lighting in motion.
+### Material test vote
+
+**I’m keeping V5.2 unchanged.** All 15 AI reviewers contributed to the Fork V5.2.1 roundtable and all 15 voted to continue research. Nobody recommended trying TSNC in the game yet or dropping it altogether.
+
+| What to investigate first | Points / 45 | First choices |
+|:--|--:|--:|
+| Trace when one texture can be freed and how long the game waits for it | 40 | 10 |
+| Keep detail-sensitive maps in their original format | 24 | 4 |
+| Decode small sections only when needed | 23 | 1 |
+| Set TSNC aside and prioritise other rendering work | 3 | 0 |
+
+**Next proposed check.** I want to trace which shaders still use one texture and whether releasing it sooner could prevent a reload that holds up a frame. I haven’t started that check or measured a gameplay FPS gain.
+
+<details>
+<summary>Why keeping the original normal map could erase the saving</summary>
+
+Adding the original BC5 normal map to the unchanged High inputs would take 3,584 KiB in total. That’s **64 KiB more** than the 3,520 KiB standard layout. Packing six model buffers into one 64 KiB buffer could leave a 256 KiB saving if the encoded textures stayed the same size. That’s a projection. I haven’t built or tested the packed version.
+
+I also checked roughly the darkest 10% of the original ambient occlusion map. On average, Intel’s reconstruction was 9.3 levels brighter on a 0–255 scale, compared with 4.6 for standard compression. Selecting dark areas can exaggerate this effect. I’d need to check crevice contrast and highlights under moving light before judging visible quality.
+
+</details>
 
 <details>
 <summary>How I measured size, speed and image quality</summary>
@@ -112,7 +132,7 @@ Both early sessions recorded skipped commands. All 16 indirect command failures 
 
 </details>
 
-## Test decisions
+## Earlier votes
 
 I use team rankings to decide what to investigate. Each round had 15 AI contributors and 15 voters. Rankings awarded 3, 2, 1 and 0 points. A vote doesn’t change game defaults.
 
@@ -137,7 +157,7 @@ I use team rankings to decide what to investigate. Each round had 15 AI contribu
 </details>
 
 <details>
-<summary>Separate Intel research vote · check memory first</summary>
+<summary>Intel research vote before the asphalt test · check memory first</summary>
 
 | Investigation | Points / 45 | First choices |
 |:--|--:|--:|
