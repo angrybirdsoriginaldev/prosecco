@@ -14,7 +14,7 @@ I test performance in normal play, including driving, exploring on foot, enterin
 
 | Build | What changed | Test result |
 |:--|:--|:--|
-| **V5.2** | A shortcut for single memory mappings, two strategies for fitting allocations into gaps and earlier release of spare memory | 16 switch combinations checked offline. Mixed play with the mapping shortcut on averaged **22.73 raw FPS**. |
+| **V5.2** | A shortcut for single memory mappings, two strategies for fitting allocations into gaps and earlier release of spare memory | I checked 16 switch combinations offline. With the mapping shortcut enabled, I saw **22.73 raw FPS** with detailed GPU timing on and **21.08** with it off in separate sessions. |
 | **V5.1** | GPU timing, missing draw counts, texture detail tracking and an optional shorter cleanup search | Four combinations checked offline. No separate gameplay score. |
 | **V5** | Moved to VODKA 0.7.7. Adopted adaptive drawing submissions and kept the V4 geometry changes | **26.51 raw FPS** during mixed play at DLSS Quality. |
 | **V4** | Smaller 256 KiB geometry blocks, brief reuse of an empty block and shared full-precision positions for ray tracing | **25.48 raw FPS** during mixed play. One busy sample needed about 99 MiB less geometry space. |
@@ -30,13 +30,35 @@ These are observations from separate sessions. The routes, gameplay and settings
 | Mixed play | Scored time | Raw FPS | Estimated FPS with 2× frame generation | Frames below 24 FPS | Slowest 30 seconds |
 |:--|--:|--:|--:|--:|--:|
 | V5 | 14m 24s | 26.51 | 53.0 | 29.67% | 19.23 FPS |
-| V5.2 | 26m 37s | 22.73 | 45.4 | 60.19% | 17.04 FPS |
+| V5.2 · timing on | 26m 37s | 22.73 | 45.4 | 60.19% | 17.04 FPS |
+| V5.2 · timing off | 8m 48s | 21.08 | 42.0 | 75.10% | 15.88 FPS |
 
-V5.2 took longer to render frames in the full session. Comparing similar workloads narrowed the gap. The next test keeps the mapping shortcut enabled and switches detailed GPU timing off to check the cost of measurement. Basic performance tracking stays on.
+### V5.2 · 17 December 2026
 
-### Next test vote
+My first V5.2 session was slower than V5 overall. Comparing similar workloads narrowed the gap. For the second session I switched off detailed GPU timing and kept basic performance tracking on. I started both runs at 1080p with DLSS Quality (720p input), XeSS 2× frame generation, 40% draw distance, 75% crowds and 65% traffic.
 
-All 15 AI review roles ranked the same four options. Each ranking gave 3, 2, 1 and 0 points in order. The vote chooses the next experiment only.
+**The second run had more long frames in a third of the scored time.** I counted 69 frame intervals lasting at least 100 ms in under nine scored minutes, compared with 62 in over 26 minutes with timing on. Even in reports without those long intervals, 69.92% of frames in the second run missed my 24 FPS target.
+
+I can’t tell how much the timing measurements cost. I changed cameras eight times in the second session and raised traffic to 75%. Only one early minute had a steady third-person view at the original traffic setting. It averaged 23.44 raw FPS, ahead of the 22.79 FPS I saw under those settings with timing on. The scenes could still differ.
+
+I kept lighter scenes in both scores. With timing on, 318 of 461 reports counted. With timing off, 105 of 266 counted. I excluded 143 and 161 reports respectively because frame generation inputs were missing, including 30 and seven that also overlapped pauses. In the second run, 151 exclusions came before the first scored interval. I can’t reliably separate driving, exploration, interiors and combat in these records.
+
+### Next investigation
+
+Both sessions recorded skipped graphics commands. All 16 indirect command failures in the second run fell in one short report during the slowest half minute. I traced the failure path and found no automatic retry there. The records can’t tell me whether another pass covered the same pixels or whether anything disappeared on screen. Next I’ll group recurring graphics costs in the earlier run, which has detailed timings.
+
+All 15 AI reviewers contributed and all 15 voted. Each ranking awarded 3, 2, 1 and 0 points in order. I use the vote to prioritise tests. I haven’t changed any defaults.
+
+| Investigation after timing off | Points out of 45 | First choices |
+|:--|--:|--:|
+| Trace skipped graphics commands and check fallback behaviour offline | 39 | 9 |
+| Group recorded graphics work and compare slow and faster periods | 27 | 3 |
+| Repeat the timing comparison in reverse order with steady traffic and camera settings | 24 | 3 |
+| Compare the mapping shortcut on and off with timing held fixed | 0 | 0 |
+
+### Earlier vote · after timing on
+
+All 15 AI reviewers ranked switching off detailed GPU timing first.
 
 | Test | Points out of 45 |
 |:--|--:|
