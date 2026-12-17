@@ -43,9 +43,15 @@ I can’t tell how much the timing measurements cost. I changed cameras eight ti
 
 I kept lighter scenes in both scores. With timing on, 318 of 461 reports counted. With timing off, 105 of 266 counted. I excluded 143 and 161 reports respectively because frame generation inputs were missing, including 30 and seven that also overlapped pauses. In the second run, 151 exclusions came before the first scored interval. I can’t reliably separate driving, exploration, interiors and combat in these records.
 
-### Next investigation
+### What I found offline
 
-Both sessions recorded skipped graphics commands. All 16 indirect command failures in the second run fell in one short report during the slowest half minute. I traced the failure path and found no automatic retry there. The records can’t tell me whether another pass covered the same pixels or whether anything disappeared on screen. Next I’ll group recurring graphics costs in the earlier run, which has detailed timings.
+Both sessions recorded skipped graphics commands. All 16 indirect command failures in the second run fell in one short report during the slowest half minute. I traced the failure path and found no automatic retry there. The records can’t tell me whether another pass covered the same pixels or whether anything disappeared on screen.
+
+I compared 29 pairs of reports from the first run with similar draw counts and memory pressure. Of the average 2.26 ms difference in graphics time per frame, 1.22 ms remained unclassified. Building ray-tracing structures accounted for about 0.13 ms. I can’t tell whether that work was avoidable because the scenes and geometry could differ.
+
+**Next I’ll investigate the cost of basic diagnostics.** They stayed on in both sessions, even with detailed GPU timing off. This offline work didn’t change the fork or any switches. I haven’t held a new vote.
+
+### Earlier vote · after timing off
 
 All 15 AI reviewers contributed and all 15 voted. Each ranking awarded 3, 2, 1 and 0 points in order. I use the vote to prioritise tests. I haven’t changed any defaults.
 
@@ -69,11 +75,13 @@ All 15 AI reviewers ranked switching off detailed GPU timing first.
 
 ## Intel TSNC texture compression
 
-**I’m keeping the existing renderer. I haven’t integrated TSNC.** I ran Intel’s fallback decoder on an RTX 4050 Laptop GPU. With strict arithmetic, all 768 synthetic results matched my CPU reference. The uniform inputs could hide swapped texture channels. I haven’t tested a trained material or measured a gameplay benefit.
+**I’m keeping the existing renderer. I haven’t integrated TSNC.** I first ran Intel’s fallback decoder on an RTX 4050 Laptop GPU. With strict arithmetic, all 768 synthetic results matched my CPU reference. The uniform inputs could hide swapped texture channels.
+
+I then tested Intel’s FP16 decoder on a 512 × 512 synthetic tile I created with seven channels. I designed the input features by hand and fitted only the final layer. Across six offline runs, the decoder took **about 0.43 ms extra per tile** at the median compared with either control. One control used a formula with the same inputs. The other read packed raw values. I didn’t compare against block compression or measure gameplay FPS in this test.
 
 In an earlier research vote separate from the gameplay votes above, all 15 AI reviewers contributed and voted. Checking eligible texture memory came first with 41 of 45 points and 11 first choices. Work on the existing renderer scored 34, a trained material comparison 15 and an optional prototype 0.
 
-I found a candidate world-surface shader in 341 of 454 detailed V5.2 graphics reports. That counts appearances in a timing list. It tells me nothing about how many textures I could replace. Other shaders may still need the originals. **Potential savings remain unknown.** My next check is to link a material to the memory I could actually free. I’d also need to verify detail in motion, GPU time and net memory savings before considering integration.
+I found a candidate world-surface shader in 341 of 454 detailed V5.2 graphics reports. Neither session showed which textures I could retire or how much GPU memory that would free. Other shaders may still need the originals. **Net memory savings remain unknown.** Before considering integration, I’d need to trace one material through its allocations, measure total memory and GPU time, and check detail in motion.
 
 ## Credits
 
