@@ -2,13 +2,61 @@
 
 I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Windows fork of [VODKA](https://github.com/skuza-oss/vodka). I set the focus and share what I see during play. My team reviews the evidence and chooses the next test within that focus.
 
-My goal is **a stable 30 raw FPS** on a 6 GB GPU with crowds, traffic and visual detail intact. I want to sustain that frame rate while driving, exploring on foot, moving indoors and fighting. A session average of 30 FPS alone wouldn’t meet that goal.
+My goal is **a stable 30 raw FPS or higher** on a 6 GB GPU while driving, exploring on foot, moving indoors and fighting. I want to keep the shaders, visual detail, crowds and traffic intact. Generated frames don’t count toward that goal.
 
-**Game baseline · V5.2** &nbsp; | &nbsp; **Latest game session · V5.2.9** &nbsp; | &nbsp; **Visual test complete · V5.2.14** &nbsp; | &nbsp; **In preparation · V5.2.15**
+**V5.2.15 fell short of a stable 30 raw FPS.** I averaged 23.96 in the main sample. For more than two minutes near the end, every frame missed the target. My team chose to investigate the sustained slowdown and pause work on decoding whole textures with Intel TSNC.
 
-[Latest test](#intel-tsnc-in-a-standalone-viewer) · [Latest vote](#game-material-vote) · [V5.2.12 test](#surface-detail-in-motion) · [V5.2.12 vote](#texture-reuse-vote) · [V5.2.11 test](#intel-tsnc-against-bc1) · [V5.2.11 vote](#surface-detail-vote) · [V5.2.10 test](#intel-tsnc-and-image-quality) · [V5.2.10 vote](#image-quality-vote) · [V5.2.9 playtest](#texture-monitoring) · [V5.2.9 vote](#texture-monitoring-vote) · [V5.2.8 playtest](#interrupted-texture-check) · [V5.2.8 vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [VIrage](#virage) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+**Planned · Fork V5.2.16.** My team will repeat the same busy view at matching settings and time CPU submission, GPU rendering and presentation together. If a pass repeats identical work, the team can test skipping it, then switch back and compare late frames, memory use and moving detail. I’ll keep the V5.2 baseline and settings unchanged. There’s no new build or confirmed speedup.
+
+[Latest playtest](#sustained-slowdown) · [Both votes](#two-research-votes) · [Intel viewer](#intel-tsnc-in-a-standalone-viewer) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Sustained slowdown
+
+**Fork V5.2.15 · 18 December 2026 · RTX 4050 Laptop GPU, 6 GB · 1080p**
+
+Diagnostic runtime `8c769ae94ad9-20261218040228` on V5.2
+
+I saw high GPU use and a fluctuating frame rate. In a club, the lights and fog looked unusual. I made 37 settings changes. I started with DLSS Quality and 100% crowds and traffic, then finished on Balanced with both at 75%. The session ended normally. I can’t tie the slow frames to a location, explain the lighting or rank presets from this run.
+
+| Sample | Raw FPS | Intervals over 33.33 ms |
+|:--|--:|--:|
+| Main sample, including lighter play and edits | **23.96** | **83.19%** |
+| Excluding reports that span an edit | 24.23 | 82.32% |
+| Slowest continuous half minute at unchanged settings | **14.86** | **448 of 448** |
+
+At the final settings, **2,398 consecutive frames** missed 30 FPS over 125.70 seconds. Only 52 took at least 100 ms. Fixing occasional freezes alone would leave the slowdown. Across the main sample, an average frame took 41.74 ms, 8.41 ms over budget.
+
+<details>
+<summary>Coverage, generated frames and memory pressure</summary>
+
+My team matched 482 of 591 reports to frame generation data, covering 40m 22s of 49m 31s. The 109 unmatched reports included startup and nine with the game’s own upscaler. Adding those nine alone changes the average to 23.94 raw FPS. I can’t score individual activities reliably.
+
+The main sample gave an estimated **47.89 displayed FPS**. The estimate stayed near twice the raw rate even when I selected Off, so I can’t verify what reached the screen. Graphics memory exceeded its budget in 185 of 191 readings in this sample. That alone can’t establish a leak or explain the slowdown.
+
+</details>
+
+### Two research votes
+
+**30 AI contributors · 25 voters · 5 nonvoting specialists.** I shared my observations and didn’t vote. The same 25 reviewers ranked both questions separately. The votes set research priorities only.
+
+| Next investigation · 3/2/1/0 points per ranking | Points / 75 | First choices |
+|:--|--:|--:|
+| C · Find what keeps frames over budget | **71** | **21** |
+| D · Restore missing raw FPS coverage | 42 | 3 |
+| B · Check memory after mode changes | 36 | 1 |
+| A · Test Intel on the captured material | 1 | 0 |
+
+**Why pause full-map decoding?** Intel’s decoder ran once on a known asphalt sample at startup. My team captured three game texture maps. The game kept its original textures throughout. Expanding the two opaque maps from BC1 to RGBA8 would take 10.67 MiB instead of 1.33 MiB before any model or temporary storage. That’s a layout calculation. I saw no measured in-game saving.
+
+| Intel TSNC · 2/1/0 points per ranking | Points / 50 | First choices |
+|:--|--:|--:|
+| H · Pause full-map work | **50** | **25** |
+| I · Continue selective testing now | 25 | 0 |
+| X · Retire TSNC | 0 | 0 |
+
+I’d revisit a smaller design, such as decoding only visible patches, if it can beat native textures on peak memory and frame time while preserving detail in motion, including quick turns, lights and fog.
 
 ## Intel TSNC in a standalone viewer
 
@@ -31,7 +79,7 @@ My team ran Intel’s decoder on public asphalt, brick and metal samples before 
 | B · Test Intel’s decoder inside the game renderer | 38 | 2 |
 | D · Try reading compressed textures directly | 3 | 0 |
 
-**Fork V5.2.15 · In preparation.** My team chose to trace one game surface to its exact texture data, detail level and draw call. A different texture of the same size must fail that match. A separate GPU check will run a known Intel model inside the game renderer to verify the decoder. Neither check will replace a texture in the game world.
+My team chose to trace a real game material and check Intel’s decoder separately inside the renderer. The [V5.2.15 session](#sustained-slowdown) captured the maps but couldn’t establish whether the surface appeared in the final image.
 
 ## Texture memory during slow frames
 
@@ -312,12 +360,13 @@ I haven’t run a replay. Before using one, I need to verify save isolation, eff
 
 ## Build history
 
-Newest first. **V5.2.1 through V5.2.15 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
+Newest first. **V5.2.1 through V5.2.16 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
 
 | Stage | What I changed | What I observed |
 |:--|:--|:--|
-| V5.2.15 | Preparing a game material check and a separate Intel decoder test | In preparation. No world textures replaced. |
-| V5.2.14 | Compared Intel TSNC with BC1 in a standalone viewer | I couldn’t tell the difference in that comparison. Gameplay performance and memory savings remain unknown. |
+| V5.2.16 | Planned comparison of frame timings in the same view | No new build or settings change. |
+| [V5.2.15](#sustained-slowdown) | Checked Intel at startup and captured a game material during play | 23.96 raw FPS in the main sample. No textures replaced. The session ended normally. |
+| [V5.2.14](#intel-tsnc-in-a-standalone-viewer) | Compared Intel TSNC with BC1 in a standalone viewer | I couldn’t tell the difference in that comparison. Gameplay performance and memory savings remain unknown. |
 | [V5.2.13](#texture-memory-during-slow-frames) | Compared texture lifetimes with slow frames in my V5.2.9 recording | The last matching set retired about 12 minutes before the slowest half minute. Actual memory reuse remains unknown. |
 | [V5.2.12](#surface-detail-in-motion) | Tested selective Intel TSNC on asphalt, brick and metal | Stronger BC1 stayed closer to the original in all 48 approaches. Temporary outputs erased the simulated savings. |
 | [V5.2.11](#intel-tsnc-against-bc1) | Compared Intel High with two BC1 encoders on asphalt | Stronger BC1 preserved the lit surface more accurately in all 16 conditions. No confirmed in-game saving. |
@@ -338,7 +387,7 @@ Newest first. **V5.2.1 through V5.2.15 identify investigations on the V5.2 basel
 
 ## Gameplay results
 
-I keep the interrupted [V5.2.9](#texture-monitoring) and [V5.2.8](#interrupted-texture-check) sessions separate from these earlier results. I test driving, on-foot exploration, interiors and combat. Separate sessions cover different scenes, routes and settings, so their averages can’t isolate the effect of one change. Raw FPS counts rendered frames. The 2× column estimates displayed FPS with frame generation.
+I keep the [V5.2.15 diagnostic session](#sustained-slowdown) and the interrupted [V5.2.9](#texture-monitoring) and [V5.2.8](#interrupted-texture-check) sessions separate from these earlier results. I test driving, on-foot exploration, interiors and combat. Separate sessions cover different scenes, routes and settings, so their averages can’t isolate the effect of one change. Raw FPS counts rendered frames. The 2× column estimates displayed FPS with frame generation.
 
 | Session in order | Scored time | Raw FPS | Est. 2× FPS | Below 24 FPS | Slowest 30 s |
 |:--|--:|--:|--:|--:|--:|
