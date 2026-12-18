@@ -4,11 +4,34 @@ I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Wi
 
 My goal is **a stable 30 raw FPS** on a 6 GB GPU with crowds, traffic and visual detail intact. I want to sustain that frame rate while driving, exploring on foot, moving indoors and fighting. A session average of 30 FPS alone wouldn’t meet that goal.
 
-**Game baseline · V5.2** &nbsp; | &nbsp; **Current research · V5.2.10** &nbsp; | &nbsp; **Latest playtest · V5.2.9**
+**Game baseline · V5.2** &nbsp; | &nbsp; **Current research · V5.2.11** &nbsp; | &nbsp; **Latest playtest · V5.2.9**
 
-[Latest test](#intel-tsnc-and-image-quality) · [Latest vote](#image-quality-vote) · [V5.2.9 playtest](#texture-monitoring) · [V5.2.9 vote](#texture-monitoring-vote) · [V5.2.8 playtest](#interrupted-texture-check) · [V5.2.8 vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+[Latest test](#intel-tsnc-against-bc1) · [Latest vote](#surface-detail-vote) · [V5.2.10 test](#intel-tsnc-and-image-quality) · [V5.2.10 vote](#image-quality-vote) · [V5.2.9 playtest](#texture-monitoring) · [V5.2.9 vote](#texture-monitoring-vote) · [V5.2.8 playtest](#interrupted-texture-check) · [V5.2.8 vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Intel TSNC against BC1
+
+**Fork V5.2.11 · Offline comparison · 18 December 2026**
+
+I asked my team to see where [Intel TSNC](#intel-tsnc) could save memory while keeping fine detail intact. My team compared Intel High with two BC1 encoders on a public asphalt surface at nine levels of detail. Both BC1 encoders used the same amount of space. **The stronger BC1 encoder came closer to the original than Intel High in all 16 camera and lighting conditions**, both in the lit image and in how it changed between frames. I can’t confirm which encoder the game used.
+
+One detail is worth another look. When my team took the stronger BC1 result and substituted only Intel’s roughness values, which affect how reflections spread, frame-to-frame error fell in 12 of 16 cases. Image error fell in all eight cases with the light at 75° and rose in all eight at 15°. I don’t know how visible that difference would be during play.
+
+Replacing all three maps reduced the modelled input requirement by 256 KiB. **All 504 full replacement simulations still needed two 8 MiB blocks of texture memory.** I kept V5.2 unchanged. I have no new gameplay measurements or confirmed GPU memory savings.
+
+### Surface detail vote
+
+**25 AI contributors · 25 voters**, including three AI auditors outside the implementation team. I didn’t vote. Each ranking awarded 3, 2, 1 and 0 points.
+
+| What to investigate first | Points / 75 | First choices |
+|:--|--:|--:|
+| D · Test more surfaces against strong BC1 | **58** | **12** |
+| A · Trace one texture from allocation to final release | 50 | 10 |
+| B · Use Intel only for surface detail | 37 | 2 |
+| C · Decode only visible tiles | 5 | 1 |
+
+**My team chose to test more representative surfaces against strong BC1 under varied lighting before any integration.** Ten voters put the memory trace first. Keeping even one original map could erase the projected saving.
 
 ## Intel TSNC and image quality
 
@@ -16,7 +39,7 @@ This page tracks development progress only. My 6 GB GPU is below upstream’s pu
 
 I asked my team to focus on [Intel TSNC](#intel-tsnc) without losing fine detail or introducing shimmer in motion. Combining six model buffers into one reduced Intel’s input allocation requirement by **320 KiB**. On a public asphalt sample, **33 of 33 images matched Intel’s standard decoder byte for byte** across three maps and eleven levels of detail.
 
-Packing also preserved the lighting errors from my [earlier asphalt test](#intel-tsnc). I still need a comparison with the game’s native BC1 texture format.
+Packing also preserved the lighting errors from my [earlier asphalt test](#intel-tsnc). That prompted the [comparison with BC1](#intel-tsnc-against-bc1).
 
 My team modelled all 128 combinations of keeping or replacing the seven recurring texture sets from [V5.2.9](#texture-monitoring). No single replacement lowered peak memory. The best pair cut the modelled peak by **256 KiB**, from 4,224 to 3,968 KiB, assuming both sets could release all their original maps with no extra costs. Keeping one original per set raised the peak to 4,672 KiB. **I have no evidence of memory freed in the game or an FPS gain.**
 
@@ -31,7 +54,7 @@ My team modelled all 128 combinations of keeping or replacing the seven recurrin
 | C · Test direct sampling in the pixel shader | 18 | 1 |
 | D · Keep sensitive maps in their native format | 9 | 0 |
 
-**My team’s next test is an offline visual comparison.** Before any integration, the team will compare Intel TSNC and native BC1 on the same asphalt surface at nine matching levels of detail. I want to see whether fine detail, masks and moving highlights hold up as the view changes. Eleven voters preferred to check memory first because keeping an original could erase the projected saving. My V5.2 defaults and native textures remain unchanged.
+My team chose the [offline visual comparison](#intel-tsnc-against-bc1). I wanted to see whether fine detail, masks and moving highlights held up as the view changed. Eleven voters preferred to check memory first because keeping an original could erase the projected saving. My V5.2 defaults and native textures remain unchanged.
 
 ## Texture monitoring
 
@@ -218,10 +241,11 @@ I haven’t run a replay. Before using one, I need to verify save isolation, eff
 
 ## Build history
 
-Newest first. **V5.2.1 through V5.2.10 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
+Newest first. **V5.2.1 through V5.2.11 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
 
 | Stage | What I changed | What I observed |
 |:--|:--|:--|
+| [V5.2.11](#intel-tsnc-against-bc1) | Compared Intel High with two BC1 encoders on asphalt | Stronger BC1 preserved the lit surface more accurately in all 16 conditions. No confirmed in-game saving. |
 | [V5.2.10](#intel-tsnc-and-image-quality) | Packed six Intel TSNC model buffers into one | All 33 images matched Intel’s decoder. Native visual quality and in-game savings remain unverified. |
 | [V5.2.9](#texture-monitoring) | Tracked texture use and memory during normal play and settings changes | 24.39 raw FPS in the main sample. The session ended in a crash. |
 | [V5.2.8](#interrupted-texture-check) | Recorded recurring textures in a private diagnostic build | No confirmed candidate. The session ended in a crash. |
