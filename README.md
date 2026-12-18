@@ -1,12 +1,77 @@
 # Prosecco
 
-I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Windows fork of [VODKA](https://github.com/skuza-oss/vodka). My main goal is **a stable 30 raw FPS** on a 6 GB GPU while keeping crowds, traffic and visual detail intact. I want to sustain that frame rate while driving, exploring on foot, moving indoors and fighting. A session average of 30 FPS alone wouldn’t meet that goal.
+I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Windows fork of [VODKA](https://github.com/skuza-oss/vodka). I set the focus and share what I see during play. My team reviews the evidence and chooses the next test within that focus.
 
-**Game baseline · V5.2** &nbsp; | &nbsp; **Latest test · V5.2.8** &nbsp; | &nbsp; **Parked · V5.2.2 VIrage**
+My goal is **a stable 30 raw FPS** on a 6 GB GPU with crowds, traffic and visual detail intact. I want to sustain that frame rate while driving, exploring on foot, moving indoors and fighting. A session average of 30 FPS alone wouldn’t meet that goal.
 
-[Latest test](#interrupted-texture-check) · [Latest vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+**Game baseline · V5.2** &nbsp; | &nbsp; **Current research · V5.2.10** &nbsp; | &nbsp; **Latest playtest · V5.2.9**
+
+[Latest test](#intel-tsnc-and-image-quality) · [Latest vote](#image-quality-vote) · [V5.2.9 playtest](#texture-monitoring) · [V5.2.9 vote](#texture-monitoring-vote) · [V5.2.8 playtest](#interrupted-texture-check) · [V5.2.8 vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Intel TSNC and image quality
+
+**Fork V5.2.10 · Offline test on an RTX 4050 Laptop GPU · 18 December 2026**
+
+I asked my team to focus on [Intel TSNC](#intel-tsnc) without losing fine detail or introducing shimmer in motion. Combining six model buffers into one reduced Intel’s input allocation requirement by **320 KiB**. On a public asphalt sample, **33 of 33 images matched Intel’s standard decoder byte for byte** across three maps and eleven levels of detail.
+
+Packing also preserved the lighting errors from my [earlier asphalt test](#intel-tsnc). I still need a comparison with the game’s native BC1 texture format.
+
+My team modelled all 128 combinations of keeping or replacing the seven recurring texture sets from [V5.2.9](#texture-monitoring). No single replacement lowered peak memory. The best pair cut the modelled peak by **256 KiB**, from 4,224 to 3,968 KiB, assuming both sets could release all their original maps with no extra costs. Keeping one original per set raised the peak to 4,672 KiB. **I have no evidence of memory freed in the game or an FPS gain.**
+
+### Image quality vote
+
+**25 AI contributors · 25 voters.** Three AI auditors within my project reviewed reproducibility, image fidelity and memory accounting independently of the implementation team. I share my play observations separately and don’t vote. Each ranking awarded 3, 2, 1 and 0 points.
+
+| What to investigate first | Points / 75 | First choices |
+|:--|--:|--:|
+| A · Compare nine levels of detail with native BC1 | **63** | **13** |
+| B · Check which original textures can leave memory | 60 | 11 |
+| C · Test direct sampling in the pixel shader | 18 | 1 |
+| D · Keep sensitive maps in their native format | 9 | 0 |
+
+**My team’s next test is an offline visual comparison.** Before any integration, the team will compare Intel TSNC and native BC1 on the same asphalt surface at nine matching levels of detail. I want to see whether fine detail, masks and moving highlights hold up as the view changes. Eleven voters preferred to check memory first because keeping an original could erase the projected saving. My V5.2 defaults and native textures remain unchanged.
+
+## Texture monitoring
+
+**Fork V5.2.9 · Private V5.2 diagnostic build · 18 December 2026**
+
+I averaged **24.39 raw FPS** over 27m 42s of a 38m 11s session. **78.38% of frame intervals missed 30 FPS.** My slowest continuous half minute averaged **17.70 raw FPS** with all 536 intervals late, before I raised draw distance, crowds and traffic to 100%. Even my best half minute averaged 31.01 raw FPS with 224 of 934 intervals late.
+
+I started at DLSS Quality, upscaling 1280 × 720 to 1080p, with 50% draw distance and 75% crowds and traffic. I made 36 menu changes. Different scenes, settings and coverage prevent a fair speed comparison with [V5.2.8](#interrupted-texture-check).
+
+**The game crashed** on an invalid memory read. The last recorded change was my request to turn on particle shadows. No complete frame report followed it. Earlier texture or shadow changes could still have been taking effect. My last graphics memory reading was 87 MiB over budget, 3.24 seconds before the final edit. I can’t identify the cause from the order of events.
+
+**I kept [Intel TSNC](#intel-tsnc) off.** In 1,915 checks of one surface shader I found 395 recurring texture groups. Seven recurring 1024 × 1024 sets overlapped by at most 4.13 MiB in the game’s allocation records. All seven retired logically before my first menu edit. I couldn’t link a recorded wait to a sampled texture or confirm how much graphics memory I could free. The monitor missed 73 events.
+
+I also discussed how the original console’s shared memory differs from separate system and graphics memory on my PC. I haven’t verified that the PC keeps duplicate texture copies.
+
+<details>
+<summary>Coverage, frame generation and three stalls over two seconds</summary>
+
+I paired 331 of 456 reports with frame generation inputs, covering 72.56% of recorded time. I kept lighter scenes and setting changes. Of 40,545 intervals, 31,778 missed 30 FPS and 35.03% missed the historical 24 FPS threshold. I can’t reliably separate activities.
+
+I estimated **48.7 displayed FPS** across those reports. The counter stayed near twice the raw rate when I selected Off and again at 4×. I can’t confirm what reached the screen.
+
+Of the 125 excluded reports, 120 lacked generation inputs without a pause and five recorded pauses. Counting everything, including startup, inflates the average to 31.68 raw FPS.
+
+With Game Default (TAAU) I saw no extra frames. The 25 reports after the transition averaged 23.82 raw FPS, with further edits in 11 of them. Adding just those reports and the transition to my main sample changes the average to 24.32 raw FPS but reveals three intervals over two seconds.
+
+</details>
+
+### Texture monitoring vote
+
+**18 AI contributors · 18 voters.** I added reviewers for reliability, statistics and player experience. I supplied play observations and didn’t vote.
+
+| What to investigate first | Points / 54 | First choices |
+|:--|--:|--:|
+| A · Isolate the crash | **45** | **10** |
+| C · Explain the sustained slowdown | 33 | 4 |
+| B · Verify which graphics modes took effect | 30 | 4 |
+| D · Test Intel texture savings | 0 | 0 |
+
+I set the crash investigation aside and asked my team to focus on Intel TSNC. All 18 reviewers had ranked it fourth because the recording showed no confirmed saving. I want to preserve the original look and free memory after accounting for any copies and decoding work. My team took up the [offline packing test](#intel-tsnc-and-image-quality). My V5.2 defaults are unchanged.
 
 ## Interrupted Texture Check
 
@@ -48,7 +113,7 @@ I can’t separate activities reliably. The earlier [Light Monitoring](#gameplay
 | D · Profile the existing renderer | 21 | 1 |
 | C · Trace one real texture | 0 | 0 |
 
-The offline review found no confirmed cause. I chose **V5.2.9** next to improve texture monitoring. I want to see whether a particular texture holds up a frame and whether its memory could be released. The 30 FPS comparison remains open. My existing V5.2 defaults are unchanged.
+The offline review found no confirmed cause. My team improved texture monitoring in [V5.2.9](#texture-monitoring) to check whether a particular texture held up a frame and whether its memory could be released. The 30 FPS comparison remains open. My existing V5.2 defaults are unchanged.
 
 ## Selective TSNC
 
@@ -77,7 +142,7 @@ In my desktop test on an RTX 4050 Laptop GPU, I timed only the warmed-up GPU dis
 | Pack the sharper hybrid’s model buffers | 17 | 0 |
 | Test packed tiles on the GPU | 5 | 0 |
 
-I chose to trace one opaque surface through every shader that used it. I wanted to see if I could reuse its memory and cut waiting time enough to offset decoding. The [V5.2.8 check](#interrupted-texture-check) found no confirmed candidate.
+My team chose to trace one opaque surface through the shaders that used it. I wanted to see if I could reuse its memory and cut waiting time enough to offset decoding. The [V5.2.8 check](#interrupted-texture-check) found no confirmed candidate.
 
 ## Intel TSNC
 
@@ -103,12 +168,12 @@ I used [Intel’s Texture Set Neural Compression SDK](https://github.com/intel/t
 | Decode small sections only when needed | 23 | 1 |
 | Set TSNC aside and prioritise other rendering work | 3 | 0 |
 
-I proposed tracing which shaders still used one texture and whether releasing it sooner could prevent a reload that held up a frame. At that point I hadn’t started the trace or measured a gameplay FPS gain.
+My team proposed tracing which shaders still used one texture and whether releasing it sooner could prevent a reload that held up a frame. At that point the trace hadn’t started and I had no measured gameplay FPS gain.
 
 <details>
 <summary>Why keeping the original normal map could erase the saving</summary>
 
-Adding the original BC5 normal map to the unchanged High inputs would take 3,584 KiB in total. That’s **64 KiB more** than the 3,520 KiB standard layout. Packing six model buffers into one 64 KiB buffer could leave a 256 KiB saving if the encoded textures stayed the same size. That’s a projection. I haven’t built or tested the packed version.
+Adding the original BC5 normal map to the unchanged High inputs would take 3,584 KiB in total. That’s **64 KiB more** than the 3,520 KiB standard layout. At the time I estimated that packing six model buffers into one 64 KiB allocation could leave a 256 KiB saving if the encoded textures stayed the same size. The [later packing test](#intel-tsnc-and-image-quality) checked Intel’s output. This BC5 hybrid remains a projection.
 
 I also checked roughly the darkest 10% of the original ambient occlusion map. On average, Intel’s reconstruction was 9.3 levels brighter on a 0–255 scale, compared with 4.6 for standard compression. Selecting dark areas can exaggerate this effect. I’d need to check crevice contrast and highlights under moving light before judging visible quality.
 
@@ -153,26 +218,28 @@ I haven’t run a replay. Before using one, I need to verify save isolation, eff
 
 ## Build history
 
-Read from top to bottom. **V5.2.1 through V5.2.8 identify experiments on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
+Newest first. **V5.2.1 through V5.2.10 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
 
 | Stage | What I changed | What I observed |
 |:--|:--|:--|
-| Before V1 | Tested profiling, stall detection and scheduling, then restored the original VRAM patch | No paired stock run |
-| V1 | Added measurements and a timed texture repacking comparison | **15.15 raw FPS** over 12 minutes downtown. Pausing repacking showed no clear benefit. |
-| V2 | Reduced draw batches and repeated setup, reused gaps, shrank memory blocks, spread cleanup across frames and retained recent textures | **18.00 raw FPS** over five minutes downtown. Draw distance and texture settings also changed. |
-| V3 | Added temporary texture lookup and hints for repeated failed memory checks | **24.20 raw FPS** in mixed play. Only six of 3,450 searches used the lookup. |
-| V4 | Used 256 KiB geometry blocks, briefly reused empty blocks and shared full-precision positions for ray tracing | **25.48 raw FPS** in mixed play. One busy sample needed about 99 MiB less geometry space. |
-| V5 | Moved to VODKA 0.7.7, adopted adaptive draw submissions and kept V4 geometry changes | **26.51 raw FPS** in mixed play at DLSS Quality. |
-| V5.1 | Added GPU timing, skipped draw counts, texture detail tracking and an optional shorter cleanup search | Checked four switch combinations offline. No separate gameplay score. |
-| V5.2 | Added a single-mapping shortcut, two ways to fit allocations into gaps and earlier release of spare memory | Checked 16 switch combinations offline. I then played [three sessions](#gameplay-results) with single mapping enabled. |
-| [V5.2.1](#intel-tsnc) | Trained and measured Intel TSNC on real asphalt | Smaller GPU inputs, slower full-surface decoding |
-| [V5.2.2](#virage) | Adapted VIrage launch planning | Offline checks only. I parked the adapter to investigate Intel TSNC. |
-| [V5.2.3–V5.2.7](#selective-tsnc) | Tested memory reuse, hybrid textures, tile caching, decoding and texture selection | Faster High decode. No asphalt layout qualified for in-game use. |
+| [V5.2.10](#intel-tsnc-and-image-quality) | Packed six Intel TSNC model buffers into one | All 33 images matched Intel’s decoder. Native visual quality and in-game savings remain unverified. |
+| [V5.2.9](#texture-monitoring) | Tracked texture use and memory during normal play and settings changes | 24.39 raw FPS in the main sample. The session ended in a crash. |
 | [V5.2.8](#interrupted-texture-check) | Recorded recurring textures in a private diagnostic build | No confirmed candidate. The session ended in a crash. |
+| [V5.2.3–V5.2.7](#selective-tsnc) | Tested memory reuse, hybrid textures, tile caching, decoding and texture selection | Faster High decode. No asphalt layout qualified for in-game use. |
+| [V5.2.2](#virage) | Adapted VIrage launch planning | Offline checks only. I parked the adapter to investigate Intel TSNC. |
+| [V5.2.1](#intel-tsnc) | Trained and measured Intel TSNC on real asphalt | Smaller GPU inputs, slower full-surface decoding |
+| V5.2 | Added a single-mapping shortcut, two ways to fit allocations into gaps and earlier release of spare memory | Checked 16 switch combinations offline. I then played [three sessions](#gameplay-results) with single mapping enabled. |
+| V5.1 | Added GPU timing, skipped draw counts, texture detail tracking and an optional shorter cleanup search | Checked four switch combinations offline. No separate gameplay score. |
+| V5 | Moved to VODKA 0.7.7, adopted adaptive draw submissions and kept V4 geometry changes | **26.51 raw FPS** in mixed play at DLSS Quality. |
+| V4 | Used 256 KiB geometry blocks, briefly reused empty blocks and shared full-precision positions for ray tracing | **25.48 raw FPS** in mixed play. One busy sample needed about 99 MiB less geometry space. |
+| V3 | Added temporary texture lookup and hints for repeated failed memory checks | **24.20 raw FPS** in mixed play. Only six of 3,450 searches used the lookup. |
+| V2 | Reduced draw batches and repeated setup, reused gaps, shrank memory blocks, spread cleanup across frames and retained recent textures | **18.00 raw FPS** over five minutes downtown. Draw distance and texture settings also changed. |
+| V1 | Added measurements and a timed texture repacking comparison | **15.15 raw FPS** over 12 minutes downtown. Pausing repacking showed no clear benefit. |
+| Before V1 | Tested profiling, stall detection and scheduling, then restored the original VRAM patch | No paired stock run |
 
 ## Gameplay results
 
-I keep the [interrupted diagnostic session](#interrupted-texture-check) separate from these earlier results. I test driving, on-foot exploration, interiors and combat. Separate sessions cover different scenes, routes and settings, so their averages can’t isolate the effect of one change. Raw FPS counts rendered frames. The 2× column estimates displayed FPS with frame generation.
+I keep the interrupted [V5.2.9](#texture-monitoring) and [V5.2.8](#interrupted-texture-check) sessions separate from these earlier results. I test driving, on-foot exploration, interiors and combat. Separate sessions cover different scenes, routes and settings, so their averages can’t isolate the effect of one change. Raw FPS counts rendered frames. The 2× column estimates displayed FPS with frame generation.
 
 | Session in order | Scored time | Raw FPS | Est. 2× FPS | Below 24 FPS | Slowest 30 s |
 |:--|--:|--:|--:|--:|--:|
@@ -207,7 +274,7 @@ Both early sessions recorded skipped commands. All 16 indirect command failures 
 
 ## Earlier votes
 
-I use team rankings to decide what to investigate. Each round had 15 AI contributors and 15 voters. Rankings awarded 3, 2, 1 and 0 points. A vote doesn’t change game defaults.
+My team uses rankings to choose the next test within the focus I set. Each round below had 15 AI contributors and 15 voters. Rankings awarded 3, 2, 1 and 0 points. A vote doesn’t change game defaults.
 
 <details>
 <summary>Gameplay votes in order · Detailed timing → Timing off → Light Monitoring</summary>
@@ -239,7 +306,7 @@ I use team rankings to decide what to investigate. Each round had 15 AI contribu
 | Compare a trained material | 15 | 0 |
 | Add an optional prototype | 0 | 0 |
 
-I checked the saved data first, then chose to prioritise the [real material comparison](#intel-tsnc) while leaving VIrage parked.
+My team checked the saved data first, then prioritised the [real material comparison](#intel-tsnc) while VIrage remained parked.
 
 </details>
 
