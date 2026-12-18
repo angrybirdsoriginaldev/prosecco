@@ -4,11 +4,34 @@ I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Wi
 
 My goal is **a stable 30 raw FPS** on a 6 GB GPU with crowds, traffic and visual detail intact. I want to sustain that frame rate while driving, exploring on foot, moving indoors and fighting. A session average of 30 FPS alone wouldn’t meet that goal.
 
-**Game baseline · V5.2** &nbsp; | &nbsp; **Current research · V5.2.13** &nbsp; | &nbsp; **Latest playtest · V5.2.9**
+**Game baseline · V5.2** &nbsp; | &nbsp; **Latest game session · V5.2.9** &nbsp; | &nbsp; **Visual test complete · V5.2.14** &nbsp; | &nbsp; **In preparation · V5.2.15**
 
-[Latest test](#texture-memory-during-slow-frames) · [Latest vote](#slow-frame-vote) · [V5.2.12 test](#surface-detail-in-motion) · [V5.2.12 vote](#texture-reuse-vote) · [V5.2.11 test](#intel-tsnc-against-bc1) · [V5.2.11 vote](#surface-detail-vote) · [V5.2.10 test](#intel-tsnc-and-image-quality) · [V5.2.10 vote](#image-quality-vote) · [V5.2.9 playtest](#texture-monitoring) · [V5.2.9 vote](#texture-monitoring-vote) · [V5.2.8 playtest](#interrupted-texture-check) · [V5.2.8 vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [VIrage](#virage) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+[Latest test](#intel-tsnc-in-a-standalone-viewer) · [Latest vote](#game-material-vote) · [V5.2.12 test](#surface-detail-in-motion) · [V5.2.12 vote](#texture-reuse-vote) · [V5.2.11 test](#intel-tsnc-against-bc1) · [V5.2.11 vote](#surface-detail-vote) · [V5.2.10 test](#intel-tsnc-and-image-quality) · [V5.2.10 vote](#image-quality-vote) · [V5.2.9 playtest](#texture-monitoring) · [V5.2.9 vote](#texture-monitoring-vote) · [V5.2.8 playtest](#interrupted-texture-check) · [V5.2.8 vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [VIrage](#virage) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Intel TSNC in a standalone viewer
+
+**Fork V5.2.14 · Visual test complete · 6 GB RTX 4050 Laptop GPU**
+
+I wanted to see whether I could spot a difference between Intel TSNC and BC1. My reaction to the labelled comparison was **“i cant really tell the difference”**. The viewer didn’t record which surface, mode or lighting I saw, or how long I looked. I still don’t know whether I’d notice a change during play.
+
+My team ran Intel’s decoder on public asphalt, brick and metal samples before I opened the viewer. All 54 outputs matched the earlier Intel results across nine levels of detail. The viewer kept the BC1 colour, camera and lighting identical on both sides. I could switch the surface properties alone or include the normal map, which changes how light catches fine detail.
+
+**The game kept its original textures.** I have no gameplay FPS or memory measurements from the viewer. My team also revisited my V5.2.9 recording. Ten large texture groups recurred during slow stretches, but the fastest stretch had a higher peak in tracked memory than the slowest. The recording contained no texture pixels to identify a surface.
+
+### Game material vote
+
+**26 AI contributors · 25 voters.** I shared my observation and didn’t vote. Each ranking awarded 3, 2, 1 and 0 points.
+
+| What to check first | Points / 75 | First choices |
+|:--|--:|--:|
+| A · Identify and prepare one real game material | **70** | **20** |
+| C · Measure waits with the original textures | 39 | 3 |
+| B · Test Intel’s decoder inside the game renderer | 38 | 2 |
+| D · Try reading compressed textures directly | 3 | 0 |
+
+**Fork V5.2.15 · In preparation.** My team chose to trace one game surface to its exact texture data, detail level and draw call. A different texture of the same size must fail that match. A separate GPU check will run a known Intel model inside the game renderer to verify the decoder. Neither check will replace a texture in the game world.
 
 ## Texture memory during slow frames
 
@@ -289,10 +312,12 @@ I haven’t run a replay. Before using one, I need to verify save isolation, eff
 
 ## Build history
 
-Newest first. **V5.2.1 through V5.2.13 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
+Newest first. **V5.2.1 through V5.2.15 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
 
 | Stage | What I changed | What I observed |
 |:--|:--|:--|
+| V5.2.15 | Preparing a game material check and a separate Intel decoder test | In preparation. No world textures replaced. |
+| V5.2.14 | Compared Intel TSNC with BC1 in a standalone viewer | I couldn’t tell the difference in that comparison. Gameplay performance and memory savings remain unknown. |
 | [V5.2.13](#texture-memory-during-slow-frames) | Compared texture lifetimes with slow frames in my V5.2.9 recording | The last matching set retired about 12 minutes before the slowest half minute. Actual memory reuse remains unknown. |
 | [V5.2.12](#surface-detail-in-motion) | Tested selective Intel TSNC on asphalt, brick and metal | Stronger BC1 stayed closer to the original in all 48 approaches. Temporary outputs erased the simulated savings. |
 | [V5.2.11](#intel-tsnc-against-bc1) | Compared Intel High with two BC1 encoders on asphalt | Stronger BC1 preserved the lit surface more accurately in all 16 conditions. No confirmed in-game saving. |
