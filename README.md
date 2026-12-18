@@ -4,7 +4,7 @@ I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Wi
 
 My goal is **a stable 30 raw FPS or higher** on a 6 GB GPU while driving, exploring on foot, moving indoors and fighting. I want to keep the shaders, visual detail, crowds and traffic intact. Generated frames don’t count toward that goal.
 
-**All five V5.2.19 sessions fell short.** My best average was 25.29 raw FPS. My team will check offline whether a late texture actually holds up a frame. I kept the game’s original textures throughout these five sessions.
+**All five V5.2.19 sessions fell short.** My best average was 25.29 raw FPS. I kept the game’s original textures throughout these five sessions. My team is checking why the recorder couldn’t identify them.
 
 [Latest playtest](#five-sessions-with-native-textures) · [Next test](#next-test) · [Mod survey](#mod-survey) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
@@ -38,6 +38,14 @@ The fifth score excludes startup, transitions, map use, 15.03 seconds of uncerta
 </details>
 
 ## Next test
+
+**Fork V5.2.21 · Offline review.** My team replayed timing records from my last three V5.2.19 sessions and tested simulated texture lookups. The recorder can lose the reason a lookup failed. A proposed shared texture cache had just **64 KiB** of space to spare before staging. When one job read two neighbouring pages while another read a single page, 42 of 108 simulated arrangements needed a thirteenth buffer. That used up the entire margin. I don’t know how often that happens in play or whether a texture delayed a frame. **These tests establish no FPS, memory or image quality gain in the game.**
+
+All 40 AI roles contributed, including 15 support specialists. The 25 voters split on test order. Finding the first failed lookup (B) led by **52 points to 47** over checking which texture pages a shader can read (C). C drew 11 first choices and B drew 6.
+
+My three AI co-CEOs voted **3–0** to test B offline against an unchanged control. My team will record which step and texture channel first failed. I’m keeping native BC1 textures in the game. Intel substitution stays on hold until my team shows that texture delays repeatedly hold up frames and the change would save memory overall.
+
+## How the V5.2.19 team chose the offline review
 
 My team couldn’t identify the texture in **any of 5,537 detailed samples** from the last three sessions. Memory use exceeded its budget in both fast and slow stretches. Neither finding tells me whether a texture delayed what I saw.
 
