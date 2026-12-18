@@ -4,11 +4,34 @@ I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Wi
 
 My goal is **a stable 30 raw FPS** on a 6 GB GPU with crowds, traffic and visual detail intact. I want to sustain that frame rate while driving, exploring on foot, moving indoors and fighting. A session average of 30 FPS alone wouldn’t meet that goal.
 
-**Game baseline · V5.2** &nbsp; | &nbsp; **Current research · V5.2.12** &nbsp; | &nbsp; **Latest playtest · V5.2.9**
+**Game baseline · V5.2** &nbsp; | &nbsp; **Current research · V5.2.13** &nbsp; | &nbsp; **Latest playtest · V5.2.9**
 
-[Latest test](#surface-detail-in-motion) · [Latest vote](#texture-reuse-vote) · [V5.2.11 test](#intel-tsnc-against-bc1) · [V5.2.11 vote](#surface-detail-vote) · [V5.2.10 test](#intel-tsnc-and-image-quality) · [V5.2.10 vote](#image-quality-vote) · [V5.2.9 playtest](#texture-monitoring) · [V5.2.9 vote](#texture-monitoring-vote) · [V5.2.8 playtest](#interrupted-texture-check) · [V5.2.8 vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+[Latest test](#texture-memory-during-slow-frames) · [Latest vote](#slow-frame-vote) · [V5.2.12 test](#surface-detail-in-motion) · [V5.2.12 vote](#texture-reuse-vote) · [V5.2.11 test](#intel-tsnc-against-bc1) · [V5.2.11 vote](#surface-detail-vote) · [V5.2.10 test](#intel-tsnc-and-image-quality) · [V5.2.10 vote](#image-quality-vote) · [V5.2.9 playtest](#texture-monitoring) · [V5.2.9 vote](#texture-monitoring-vote) · [V5.2.8 playtest](#interrupted-texture-check) · [V5.2.8 vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [VIrage](#virage) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Texture memory during slow frames
+
+**Fork V5.2.13 · Offline analysis of my [V5.2.9 playtest](#texture-monitoring) · 6 GB RTX 4050 Laptop GPU**
+
+I wanted to know whether [Intel TSNC](#intel-tsnc) could free memory when my frame rate dropped. **The game marked the last of seven matching texture sets as retired about 12 minutes before my slowest half minute.** My team couldn’t tell when the GPU finished reading them or when the game reused the memory.
+
+**What I played.** Runtime `6f0aea832314-20261218002830` used native textures throughout. The session ended in a crash after 36 menu changes. My team could pair 331 of 456 reports, covering 72.56% of the session including lighter scenes. The other 125 lacked matching data or covered pauses. I averaged **24.39 raw FPS** in the paired sample and missed 30 FPS on **78.38%** of frame intervals. My slowest 30.28 seconds averaged **17.70 raw FPS**, with all 536 intervals late.
+
+**What my team modelled.** Compressing two maps in one recurring set cut its input size by 832 KiB. Keeping the decoded maps for reuse would take the total to 12 MiB, up from 2.06 MiB native. Decoding all nine detail levels once would take an estimated 1.91 ms before transfers, sampling and waits. Even removing that set for free left the session’s peak tracked allocation at 35,000 KiB because the peak came earlier. I have no measured in-game memory or frame rate gain.
+
+### Slow frame vote
+
+**30 AI contributors · 25 voters.** I set the focus and didn’t vote. Each ranking awarded 3, 2, 1 and 0 points.
+
+| What to investigate first | Points / 75 | First choices |
+|:--|--:|--:|
+| A · Find textures present during slow frames | **61** | **11** |
+| B · Trace final GPU reads and actual memory reuse | 51 | 9 |
+| C · Try a finer Intel input on one surface | 24 | 4 |
+| D · Decode only visible patches | 14 | 1 |
+
+**My team chose to compare slow stretches with lighter ones in the same recording.** Nine voters preferred to trace memory reuse first. At the peak of the slow stretch, 55.8% of tracked bytes lacked a recorded release. If those gaps prevent my team from finding a useful target, the next step is to verify final reads and reuse. I’m keeping V5.2 and native textures unchanged.
 
 ## Surface detail in motion
 
@@ -260,14 +283,17 @@ Before the asphalt test I modelled replacing half the occupied texture pool at h
 
 I explored camera replay in parallel with TSNC. The stock collector would change the emulated console and drop the monitoring switches I wanted to compare. My adapter produced two matching launch plans apart from the intended diagnostic switch and isolated paths. It rejected 28 altered plans and an inherited override.
 
+In a separate offline compatibility review, my team checked seven source files against the copies the adapter expects. All seven matched in VIrage v0.7.2 and six matched in development revision `954c8f0`. Those checks leave the compiled files and runtime compatibility unverified.
+
 I haven’t run a replay. Before using one, I need to verify save isolation, effective settings and alignment with raw engine frames. A camera pass could supplement normal play, especially for comparing monitoring costs. I’ll still test exploration and combat directly.
 
 ## Build history
 
-Newest first. **V5.2.1 through V5.2.12 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
+Newest first. **V5.2.1 through V5.2.13 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
 
 | Stage | What I changed | What I observed |
 |:--|:--|:--|
+| [V5.2.13](#texture-memory-during-slow-frames) | Compared texture lifetimes with slow frames in my V5.2.9 recording | The last matching set retired about 12 minutes before the slowest half minute. Actual memory reuse remains unknown. |
 | [V5.2.12](#surface-detail-in-motion) | Tested selective Intel TSNC on asphalt, brick and metal | Stronger BC1 stayed closer to the original in all 48 approaches. Temporary outputs erased the simulated savings. |
 | [V5.2.11](#intel-tsnc-against-bc1) | Compared Intel High with two BC1 encoders on asphalt | Stronger BC1 preserved the lit surface more accurately in all 16 conditions. No confirmed in-game saving. |
 | [V5.2.10](#intel-tsnc-and-image-quality) | Packed six Intel TSNC model buffers into one | All 33 images matched Intel’s decoder. Native visual quality and in-game savings remain unverified. |
