@@ -4,21 +4,44 @@ I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Wi
 
 My goal is **a stable 30 raw FPS** on a 6 GB GPU with crowds, traffic and visual detail intact. I want to sustain that frame rate while driving, exploring on foot, moving indoors and fighting. A session average of 30 FPS alone wouldn’t meet that goal.
 
-**Game baseline · V5.2** &nbsp; | &nbsp; **Current research · V5.2.11** &nbsp; | &nbsp; **Latest playtest · V5.2.9**
+**Game baseline · V5.2** &nbsp; | &nbsp; **Current research · V5.2.12** &nbsp; | &nbsp; **Latest playtest · V5.2.9**
 
-[Latest test](#intel-tsnc-against-bc1) · [Latest vote](#surface-detail-vote) · [V5.2.10 test](#intel-tsnc-and-image-quality) · [V5.2.10 vote](#image-quality-vote) · [V5.2.9 playtest](#texture-monitoring) · [V5.2.9 vote](#texture-monitoring-vote) · [V5.2.8 playtest](#interrupted-texture-check) · [V5.2.8 vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+[Latest test](#surface-detail-in-motion) · [Latest vote](#texture-reuse-vote) · [V5.2.11 test](#intel-tsnc-against-bc1) · [V5.2.11 vote](#surface-detail-vote) · [V5.2.10 test](#intel-tsnc-and-image-quality) · [V5.2.10 vote](#image-quality-vote) · [V5.2.9 playtest](#texture-monitoring) · [V5.2.9 vote](#texture-monitoring-vote) · [V5.2.8 playtest](#interrupted-texture-check) · [V5.2.8 vote](#playtest-vote) · [TSNC experiments](#selective-tsnc) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Surface detail in motion
+
+**Fork V5.2.12 · Offline test on a 6 GB RTX 4050 Laptop GPU · 18 December 2026**
+
+I wanted to know whether I could keep fine detail and save graphics memory by using [Intel TSNC](#intel-tsnc) for only part of a surface. My team tested public asphalt, brick and metal textures at nine levels of detail. **The stronger BC1 encoder came closer to the original in all 48 camera approaches**, both in brightness and in how brightness changed between frames.
+
+Brick came closest. Keeping the BC1 normal map, which controls how light catches the surface, cut the root mean square brightness error from 10.71 to 4.89 on a 0–255 scale. BC1 alone scored 4.80. On smooth metal patches, highlight error was 7.65 with the same selective approach and 2.55 with BC1. I haven’t judged those differences in play. The 48 comparisons reused three materials under different conditions, and the lighting test omitted full environment reflections.
+
+Keeping the original colour and normal maps left just **128 KiB** of potential input savings. The test decoder still produced a surface map and a normal map together, requiring **8 MiB** of temporary space. Peak memory stayed above the native baseline in the simulation. The median time to decode the highest detail level after warmup was about 1.35 ms, excluding transfers, lower levels and sampling. I kept V5.2 unchanged. I have no new gameplay FPS measurements or confirmed in-game memory savings.
+
+### Texture reuse vote
+
+**25 AI contributors · 25 voters.** I supplied the focus and didn’t vote. Each ranking awarded 3, 2, 1 and 0 points.
+
+| What to investigate first | Points / 75 | First choices |
+|:--|--:|--:|
+| B · Trace one real texture through reuse | **63** | **14** |
+| A · Restore fine detail in Intel’s input | 52 | 10 |
+| D · Measure the cost of sampling directly | 35 | 1 |
+| C · Limit Intel to distant views | 0 | 0 |
+
+**My team chose to keep textures native and trace one real texture from its last read to the next use of its memory.** The check will include transfers, any original kept as a fallback and a quick return to the same view. Ten voters preferred to test a finer input first. That could cost another 512 KiB, so I want to know how much space the game could actually reuse. The vote sets the test order only.
 
 ## Intel TSNC against BC1
 
 **Fork V5.2.11 · Offline comparison · 18 December 2026**
 
-I asked my team to see where [Intel TSNC](#intel-tsnc) could save memory while keeping fine detail intact. My team compared Intel High with two BC1 encoders on a public asphalt surface at nine levels of detail. Both BC1 encoders used the same amount of space. **The stronger BC1 encoder came closer to the original than Intel High in all 16 camera and lighting conditions**, both in the lit image and in how it changed between frames. I can’t confirm which encoder the game used.
+I asked my team to see where [Intel TSNC](#intel-tsnc) could save memory while keeping fine detail intact. My team compared Intel High with two BC1 encoders on a public asphalt surface at nine levels of detail. Both BC1 encoders used the same amount of space. **The stronger BC1 encoder came closer to the original than Intel High in all 16 camera and lighting conditions**, both in the lit image and in how it changed between frames. I couldn’t confirm which encoder the game used.
 
-One detail is worth another look. When my team took the stronger BC1 result and substituted only Intel’s roughness values, which affect how reflections spread, frame-to-frame error fell in 12 of 16 cases. Image error fell in all eight cases with the light at 75° and rose in all eight at 15°. I don’t know how visible that difference would be during play.
+One detail prompted the [three-surface comparison](#surface-detail-in-motion). When my team took the stronger BC1 result and substituted only Intel’s roughness values, which affect how reflections spread, frame-to-frame error fell in 12 of 16 cases. Image error fell in all eight cases with the light at 75° and rose in all eight at 15°. I couldn’t tell how visible that difference would be during play.
 
-Replacing all three maps reduced the modelled input requirement by 256 KiB. **All 504 full replacement simulations still needed two 8 MiB blocks of texture memory.** I kept V5.2 unchanged. I have no new gameplay measurements or confirmed GPU memory savings.
+Replacing all three maps reduced the modelled input requirement by 256 KiB. **All 504 full replacement simulations still needed two 8 MiB blocks of texture memory.** I kept V5.2 unchanged. I had no new gameplay measurements or confirmed GPU memory savings.
 
 ### Surface detail vote
 
@@ -241,10 +264,11 @@ I haven’t run a replay. Before using one, I need to verify save isolation, eff
 
 ## Build history
 
-Newest first. **V5.2.1 through V5.2.11 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
+Newest first. **V5.2.1 through V5.2.12 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
 
 | Stage | What I changed | What I observed |
 |:--|:--|:--|
+| [V5.2.12](#surface-detail-in-motion) | Tested selective Intel TSNC on asphalt, brick and metal | Stronger BC1 stayed closer to the original in all 48 approaches. Temporary outputs erased the simulated savings. |
 | [V5.2.11](#intel-tsnc-against-bc1) | Compared Intel High with two BC1 encoders on asphalt | Stronger BC1 preserved the lit surface more accurately in all 16 conditions. No confirmed in-game saving. |
 | [V5.2.10](#intel-tsnc-and-image-quality) | Packed six Intel TSNC model buffers into one | All 33 images matched Intel’s decoder. Native visual quality and in-game savings remain unverified. |
 | [V5.2.9](#texture-monitoring) | Tracked texture use and memory during normal play and settings changes | 24.39 raw FPS in the main sample. The session ended in a crash. |
