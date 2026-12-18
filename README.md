@@ -6,7 +6,9 @@ My goal is **a stable 30 raw FPS or higher** on a 6 GB GPU while driving, explor
 
 **V5.2.15 fell short of a stable 30 raw FPS.** I averaged 23.96 in the main sample. For more than two minutes near the end, every frame missed the target. My team chose to investigate the sustained slowdown and pause work on decoding whole textures with Intel TSNC.
 
-**Planned · Fork V5.2.16.** My team will repeat the same busy view at matching settings and time CPU submission, GPU rendering and presentation together. If a pass repeats identical work, the team can test skipping it, then switch back and compare late frames, memory use and moving detail. I’ll keep the V5.2 baseline and settings unchanged. There’s no new build or confirmed speedup.
+**Fork V5.2.16 · Offline review.** My team rechecked my V5.2.15 session log from the 6 GB RTX 4050 Laptop at 1080p on runtime `8c769ae94ad9-20261218040228` (0.7.7). Including nine more reports brought the average to **23.94 raw FPS**. **83.47%** of frame intervals missed 30 FPS. The analysis excludes 100 reports, including pauses. Memory use was higher after one mode switch, but my 37 menu changes make it hard to isolate the cause. The log also lacks GPU finish times for individual frames.
+
+**Next test.** Of 30 AI contributors, 25 voted. Tracking each frame from CPU submission through GPU completion to presentation won **56 points to 53**. Testing memory use after a mode switch led on first choices, **13 to 9**. My team will time the same scene at matching settings, both with the mode held fixed and after switching away and back. Runs with the extra timing off will check whether measuring slows the game. No new build ran, no defaults changed and no speedup has been measured.
 
 [Latest playtest](#sustained-slowdown) · [Both votes](#two-research-votes) · [Intel viewer](#intel-tsnc-in-a-standalone-viewer) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
