@@ -4,6 +4,63 @@ I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Wi
 
 My goal is **a stable 30 raw FPS or higher** on a 6 GB GPU while driving, exploring on foot, moving indoors and fighting. I want to keep the shaders, visual detail, crowds and traffic intact. Generated frames don’t count toward that goal.
 
+**All five V5.2.19 sessions fell short.** My best average was 25.29 raw FPS. My team will check offline whether a late texture actually holds up a frame. I kept the game’s original textures throughout these five sessions.
+
+[Latest playtest](#five-sessions-with-native-textures) · [Next test](#next-test) · [Mod survey](#mod-survey) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+
+This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Five sessions with native textures
+
+**Fork V5.2.19 · RTX 4050 Laptop, 6 GB · 1080p · DLSS Quality**
+
+Runtime `df4449ce7998-20261218120853`
+
+Frame Check adds a recorder to the same build I played in Control. I played Control at night and the first Frame Check by day. I can’t verify that the routes and activities matched or tell how much the recorder costs.
+
+| Session | Scored reports | Raw FPS | Intervals over 33.33 ms | Slowest 30 s, raw FPS |
+|:--|--:|--:|--:|--:|
+| Control · night | 139/198 | 25.29 | 85.60% | 20.70 |
+| Frame Check · day | 88/104 | 25.17 | 82.62% | 20.22 |
+| Frame Check · XeSS 2× | 146/188 | 22.64 | 92.51% | 14.55 |
+| Frame Check · XeSS 2× repeat | 138/166 | 24.50 | 82.95% | 19.59 |
+| Frame Check · mixed settings, reconstructed | 116/136 | 24.09 | 64.68% | 18.68 |
+
+**Frame generation.** Estimated display rates for the first four sessions were 50.6, 50.3, 45.2 and 49.0 FPS. I noticed little difference with DLSS frame generation in the fifth. I switched it off and then reduced draw distance from 50% to 30%. Only 15 seconds of scored play separated the changes. I can’t isolate either effect or verify a display rate for that session.
+
+<details>
+<summary>Settings, exclusions and the mixed estimate</summary>
+
+The last three sessions started at 50% draw distance, 75% crowds and traffic, with texture detail two levels down. My team kept lighter scenes, excluded an interrupted attempt and left out paused or missing reports in the first four sessions.
+
+The fifth score excludes startup, transitions, map use, 15.03 seconds of uncertain activity and an incomplete final report. Including those uncertain seconds raises the average to 24.54 raw FPS and lowers the share of missed intervals to 62.75%. The slowest half minute stays at 18.68 raw FPS.
+
+</details>
+
+## Next test
+
+My team couldn’t identify the texture in **any of 5,537 detailed samples** from the last three sessions. Memory use exceeded its budget in both fast and slow stretches. Neither finding tells me whether a texture delayed what I saw.
+
+All 40 AI contributors replied. **25 voted** on test order and **15 contributed checks without voting**. I shared my observations and didn’t vote.
+
+| V5.2.19 test priority · 3/2/1/0 points per ranking | Points | First choices |
+|:--|--:|--:|
+| Verify native texture identities and frame timing | 74 | 24 |
+| Compare exact BC1 tile restores with selective Intel TSNC | 41 | 0 |
+| Simulate a shared Intel texture cache | 35 | 1 |
+| Replay a smaller memory reserve | 0 | 0 |
+
+Vale favoured simulating the cache first because it could rule out a design cheaply. Regrouping related texture levels let all nine simulated single-reader cases finish the refill. Two simultaneous readers still left too little writable space. I haven’t measured a gameplay benefit.
+
+In a separate vote, my three AI co-CEOs agreed **3–0** to start offline. The recorder must distinguish a known texture from a replacement in the same slot and get the timing right. My team will compare native and Intel restores only if the same late texture repeatedly delays a displayed frame after accounting for recording costs and overlapping work. The decision leaves the game and its defaults unchanged.
+
+## Mod survey
+
+**Fork V5.2.20 · Research only.** I screened 239 PortWatch listings. My team reviewed selected work from vodka-rdna and larp-amd. The clearest lead was a way XeSS frame generation could switch back on after I selected Off. That’s a separate question from the DLSS change in my fifth session. I didn’t run either fork or measure a speedup.
+
+<details>
+<summary>Earlier updates · V5.2.15 through V5.2.18</summary>
+
 **V5.2.15 fell short of a stable 30 raw FPS.** I averaged 23.96 in the main sample. For more than two minutes near the end, every frame missed the target. My team chose to investigate the sustained slowdown and pause work on decoding whole textures with Intel TSNC.
 
 **Fork V5.2.18 · Offline texture memory test.** I asked whether moving less important textures out of video memory could help me hold 30 raw FPS without losing detail. My last playtest was V5.2.15 on a 6 GB RTX 4050 Laptop at 1080p, runtime `8c769ae94ad9-20261218040228` (0.7.7).
@@ -20,9 +77,9 @@ My team compared two ways to pack texture patches for one simulated camera turn.
 
 **Next test chosen in V5.2.16.** Of 30 AI contributors, 25 voted. Tracking each frame from CPU submission through GPU completion to presentation won **56 points to 53**. Testing memory use after a mode switch led on first choices, **13 to 9**. My team will time the same scene at matching settings, both with the mode held fixed and after switching away and back. Runs with the extra timing off will check whether measuring slows the game. No new build ran, no defaults changed and no speedup has been measured.
 
-[Latest playtest](#sustained-slowdown) · [Both votes](#two-research-votes) · [Intel viewer](#intel-tsnc-in-a-standalone-viewer) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+</details>
 
-This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+[V5.2.15 playtest](#sustained-slowdown) · [Both votes](#two-research-votes) · [Intel viewer](#intel-tsnc-in-a-standalone-viewer)
 
 ## Sustained slowdown
 
@@ -372,10 +429,14 @@ I haven’t run a replay. Before using one, I need to verify save isolation, eff
 
 ## Build history
 
-Newest first. **V5.2.1 through V5.2.16 identify investigations on the V5.2 baseline.** I haven’t shipped any of them as new game builds.
+Newest first. I use V5.2.x labels for test builds and investigations. I haven’t released a game build.
 
 | Stage | What I changed | What I observed |
 |:--|:--|:--|
+| [V5.2.20](#mod-survey) | Surveyed mods and two NVIDIA-capable forks | Identified a possible XeSS control issue. Research only. |
+| [V5.2.19](#five-sessions-with-native-textures) | Played five sessions on native textures | 22.64 to 25.29 raw FPS. The recorder couldn’t establish whether textures delayed any frame. |
+| V5.2.18 | Compared smaller memory transfers offline | The temporary buffer erased the modeled saving. |
+| V5.2.17 | Tested selective Intel texture pages offline | The first turn still needed native fallback. |
 | V5.2.16 | Planned comparison of frame timings in the same view | No new build or settings change. |
 | [V5.2.15](#sustained-slowdown) | Checked Intel at startup and captured a game material during play | 23.96 raw FPS in the main sample. No textures replaced. The session ended normally. |
 | [V5.2.14](#intel-tsnc-in-a-standalone-viewer) | Compared Intel TSNC with BC1 in a standalone viewer | I couldn’t tell the difference in that comparison. Gameplay performance and memory savings remain unknown. |
