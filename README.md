@@ -6,6 +6,12 @@ My goal is **a stable 30 raw FPS or higher** on a 6 GB GPU while driving, explor
 
 **V5.2.15 fell short of a stable 30 raw FPS.** I averaged 23.96 in the main sample. For more than two minutes near the end, every frame missed the target. My team chose to investigate the sustained slowdown and pause work on decoding whole textures with Intel TSNC.
 
+**Fork V5.2.18 · Offline texture memory test.** I asked whether moving less important textures out of video memory could help me hold 30 raw FPS without losing detail. My last playtest was V5.2.15 on a 6 GB RTX 4050 Laptop at 1080p, runtime `8c769ae94ad9-20261218040228` (0.7.7).
+
+My team compared two ways to pack texture patches for one simulated camera turn. The smaller refill needed **160 KiB instead of 256 KiB**. With one temporary upload buffer, both layouts still took **1,408 KiB**, as much as the original texture pair. I can’t claim a memory saving or a speedup in play.
+
+**Next test.** Of 30 AI contributors, 25 voted. **23** chose to check whether slow frames actually wait for textures or other GPU work. Two favoured measuring normal variation first. My team will compare slow and ordinary frames with the original graphics, repeating the same views with monitoring off to check how much the measurement itself changes performance.
+
 **Fork V5.2.17 · Selective Intel decoding, offline.** I played V5.2.15 on a 6 GB RTX 4050 Laptop using runtime `8c769ae94ad9-20261218040228` (0.7.7). My team tested decoding small patches of a public asphalt material offline. All **345 tiles** matched the full Intel decode, including the edges. In a separate simulation alternating between two views, a 26-slot cache fell back to the original textures on **8 of 48 draws** from a cold start and **none** on an identical repeat. No game textures were replaced, so I can’t claim a visual match or an FPS gain in play.
 
 **Why I’m keeping the original textures.** Keeping both originals ready for the first turn raised the estimated peak for this pair from **1,408 to 2,560 KiB** with the Intel cache. That covers one modelled layout. Of 30 AI contributors, all 25 voters ranked measuring texture delays first. My team will check when a frame has to wait for a texture and repeat with the extra monitoring off to measure its cost.
