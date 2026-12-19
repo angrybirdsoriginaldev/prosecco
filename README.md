@@ -10,6 +10,14 @@ I’m optimising the whole fork for **the highest stable raw FPS each PC can sus
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
 
+## Fork V5.2.29 · Pre-build review
+
+**Compilation is on hold.** I asked for one private build combining GPU compaction to skip hidden objects, Intel TSNC texture compression with an automatic fallback to original textures, and XeSS 2× frame generation. I want to keep the improved graphics and sustain 30 raw FPS without separate playtests for each change.
+
+All 40 AI contributors took part and nine departments shortlisted proposals. All 25 technical voters ranked joint offline checks first (option B, 75/75 points). The three leads approved that plan 3–0.
+
+The team checked only the decision model. V5.2.28 didn’t show which additional objects could safely be skipped, whether the Intel sample matched a texture used in the game, or whether decoding could finish without delaying a frame or XeSS. There’s no new GPU test, playtest or measured FPS gain.
+
 ## Frame consistency after the VODKA v0.8.0 merge
 
 **Fork V5.2.28 · RTX 4050 Laptop, 6 GB · 1080p output**
