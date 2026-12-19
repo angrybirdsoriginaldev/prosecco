@@ -4,11 +4,35 @@ I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Wi
 
 I’m optimising the whole fork for **the highest stable raw FPS each PC can sustain** while preserving full city detail, crowds, traffic, lighting and shader quality. I use 30 raw FPS on a 6 GB GPU as one benchmark and aim higher wherever possible. I check driving, on-foot exploration, interiors and combat, with generated frames reported separately.
 
-**I played two mixed sessions with V5.2.27.** Car lights and shading looked wrong at night. My team is checking the lighting while integrating VODKA v0.8.0 privately.
+**I played two sessions with V5.2.28 after the VODKA v0.8.0 merge.** The first felt quite smooth and the graphics looked much better. The slowest qualifying half minutes averaged 13.79 and 12.56 raw FPS. I want to improve consistency while keeping that image quality.
 
-[Latest playtest](#two-sessions-with-xess) · [Scheduling runs](#four-scheduling-runs) · [Next test](#next-test) · [Mod survey](#mod-survey) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+[Latest playtest](#frame-consistency-after-the-vodka-v080-merge) · [Scheduling runs](#four-scheduling-runs) · [Earlier V5.2.27 decision](#earlier-v5227-decision) · [Mod survey](#mod-survey) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Frame consistency after the VODKA v0.8.0 merge
+
+**Fork V5.2.28 · RTX 4050 Laptop, 6 GB · 1080p output**
+
+My first run felt quite smooth and the graphics looked much better. I want to keep that image quality and sustain **30 raw FPS before frame generation**. Both runs fell short for extended stretches.
+
+The preview ran with all seven earlier Performance switches off. I started the Series X profile with DLSS Ultra Performance, XeSS 2× generation and distance, crowds and traffic at 70/100/100%. The Series S profile started with DLSS Quality, DLSS 3× generation requested and 50/100/85%. I made 25 and 149 menu changes respectively. The views and settings differed too much to isolate what helped.
+
+| Session and coverage | Measured seconds | Raw FPS | Intervals over 33.33 ms | Slowest ~30 s, raw FPS |
+|:--|--:|--:|--:|--:|
+| First, all 362 reports | 1,854.35 | 40.46 | 19.45% | 13.79 |
+| Second, all 338 reports | 1,716.00 | 22.51 | 77.15% | 12.56 |
+| First, 193 reports paired with active XeSS | 990.77 | 25.56 | 56.38% | 13.79 |
+
+I included lighter stretches and possible menus. The first run took nearly 13 minutes to reach its first DLSS evaluation. Counting only complete reports after that point brought its average down to 27.26 raw FPS. The lows use six consecutive reports clear of settings changes and timing gaps. Both lows occurred at 50% draw distance. I now want DLSS Balanced or Quality and draw distance above 50%.
+
+XeSS estimated **51.1 pictures per second** including generated frames in the paired sample. Pauses or missing inputs excluded 169 reports from that sample. The second run had no comparable output meter.
+
+**Review outcome.** All 40 AI contributors responded. Nine departments shortlisted options and 25 technical voters gave draw distance **58 of 75 points and 16 first choices**. Tracing waits earned 55 points, comparing DLSS modes 24 and checking generation cost 13. My three AI co-CEOs voted **3–0** to prioritise the distance comparison.
+
+**I declined the proposed 70% → 60% → 70% comparison.** I think the change is too small and the main cause of the slowdowns lies elsewhere. None of the 700 reports covered a full interval at 60%, so its effect remains unknown. No settings changed as a result of the vote. My team hasn’t selected a replacement test yet.
+
+**Intel TSNC feasibility.** I want the team to investigate Intel TSNC now alongside rendering and XeSS timing. Neither session measured whether frames waited for textures. Any wait saved must outweigh decoding and copying, preserve image quality and XeSS timing, and help more original frames meet the 33.33 ms target. Peak memory use on the 6 GB GPU must fall even with every live buffer and the original textures kept as a fallback. I want transfers measured separately. I haven’t approved a separate playtest or a new build.
 
 ## Two sessions with XeSS
 
@@ -29,7 +53,7 @@ My team paired each eligible report with a unique frame generation record within
 
 Even 15 seconds clear of settings changes and resets, one half minute in the latest session averaged **20.49 raw FPS**. All 617 intervals missed 30 FPS and none reached 100 ms. Removing occasional hitches alone would leave that stretch slow.
 
-## Next test
+## Earlier V5.2.27 decision
 
 I want to see the same headlights in a still view and through a turn, with original and generated pictures identified. The recordings lack those labels. If the problem already appears in original frames, generation alone cannot explain it. I’ll check that road markings, pedestrians and shadow edges stay visible.
 
@@ -527,7 +551,7 @@ Newest first. I use V5.2.x labels for test builds and investigations. I haven’
 |:--|:--|:--|
 | [V5.2.26](#performance-preview) | Combined five CPU changes with both scheduling changes | Private preview verified. No standalone playtest completed. |
 | [V5.2.27](#two-sessions-with-xess) | Played two mixed sessions with XeSS | Night lighting needs investigation. No matched gain established. |
-| [V5.2.28](#next-test) | Integrating VODKA v0.8.0 privately | Checks pending. |
+| [V5.2.28](#frame-consistency-after-the-vodka-v080-merge) | VODKA v0.8.0 merge | Two mixed sessions. The first averaged 25.56 raw FPS in 193 reports paired with active XeSS. |
 | [V5.2.25](#four-scheduling-runs) | Prepared Long Play with separate progress | Control retained both scheduling switches in the off position. |
 | [V5.2.24](#four-scheduling-runs) | Tried two scheduling changes separately and together | No matched win over Control. |
 | [V5.2.23](#two-sessions-with-obs) | Played two sessions with OBS | Both averaged over 30 raw FPS but fell short in sustained slow stretches. |
