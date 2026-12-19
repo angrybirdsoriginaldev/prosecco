@@ -12,6 +12,24 @@ This page tracks development progress only. My 6 GB GPU is below upstream’s pu
 
 ## Downtown camera test
 
+### V5.2.32 · Three DLSS modes at 1080p
+
+**Only Ultra Performance averaged above 28 raw FPS.** Even at a 640×368 input, 11.83% of recorded frame intervals missed that target.
+
+I used the unchanged V5.2.31 build on my RTX 4050 for a private VIrage benchmark. I kept high lighting and reflections from the custom PS5 Pro preset, reduced shadow and volumetric quality, and used 60% draw distance, 50% crowds and traffic, and textures two levels down. I left my playable settings untouched.
+
+I flew the same 300-metre downtown route from noon to night in the order below, with one warm-up and two scored flights per mode. Only DLSS changed. I excluded XeSS 2× generated pictures from raw FPS.
+
+| DLSS mode and initial input | Raw FPS | Intervals missing 28 FPS | Slowest covered ~30 s (raw FPS) |
+|---|---:|---:|---:|
+| Ultra Performance · 640×368 | 31.03 | 405/3,424 (11.83%) | 29.67 |
+| Performance · 960×544 | 25.70 | 1,756/2,848 (61.66%) | 23.53 |
+| Balanced · 1120×624 | 21.88 | 2,200/2,429 (90.57%) | 18.91 |
+
+Every flight flagged background activity. Cache contents changed between runs, and timing covered about 92% of each scored flight. I can’t infer a gameplay gain or judge detail in motion from these results.
+
+All 40 AI roles contributed. After nine departments shortlisted options, 13 of 25 technical voters ranked reversing the order first (63 points). The three leads agreed 3–0 to prioritise that comparison with similar starting caches and background load.
+
 ### V5.2.31 · Combined changes
 
 **I measured 22.78 raw FPS with all three changes and 24.22 with them off in the same build.** Both missed my 28 raw FPS target. I kept the two earlier CPU changes enabled and tested scheduling, spare geometry memory and pipeline caching together.
