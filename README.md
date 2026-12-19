@@ -2,19 +2,68 @@
 
 I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Windows fork of [VODKA](https://github.com/skuza-oss/vodka). I set the focus and share what I see during play. My team reviews the evidence and chooses the next test within that focus.
 
-My goal is **a stable 30 raw FPS or higher** on a 6 GB GPU while driving, exploring on foot, moving indoors and fighting. I want to keep the shaders, visual detail, crowds and traffic intact. Generated frames don’t count toward that goal.
+I’m optimising the whole fork for **the highest stable raw FPS each PC can sustain** while preserving full city detail, crowds, traffic, lighting and shader quality. I use 30 raw FPS on a 6 GB GPU as one benchmark and aim higher wherever possible. I check driving, on-foot exploration, interiors and combat, with generated frames reported separately.
 
-**All five V5.2.19 sessions fell short.** My best average was 25.29 raw FPS. I kept the game’s original textures throughout these five sessions. My team is checking why the recorder couldn’t identify them.
+**My V5.2.26 performance preview is ready for a private playtest.** None of my four V5.2.24 runs sustained 30 raw FPS. I’m keeping Control available for long play.
 
-[Latest playtest](#five-sessions-with-native-textures) · [Next test](#next-test) · [Mod survey](#mod-survey) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+[Latest playtest](#four-scheduling-runs) · [Next test](#next-test) · [Mod survey](#mod-survey) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Four scheduling runs
+
+**Fork V5.2.24 · RTX 4050 Laptop, 6 GB · 1080p · Frame generation off**
+
+I followed roughly the same route four times. **D** lets the submitting thread pick up one early command list per batch. I asked to try **C** too, which skips a repeat search when the ready queue is empty. Each mode passed 1,558 tests and five focused hardware checks before play.
+
+| Mode | Complete reports | Raw FPS | Intervals over 33.33 ms | Slowest 30 s, raw FPS |
+|:--|--:|--:|--:|--:|
+| Control, mixed settings | 149 | 38.44 | 25.46% | 20.60 |
+| C | 102 | 29.22 | 43.40% | 14.87 |
+| D | 83 | 29.87 | 50.04% | 17.22 |
+| C + D | 114 | 28.39 | 60.23% | 19.06 |
+
+I switched Control from DLSS Quality to native resolution and raised draw distance, crowds and traffic to 100%. Only 50 seconds remained after the switch. The other three runs started at those settings. Textures stayed two levels down and soft shadows stayed on medium.
+
+My team kept all 448 complete reports, including lighter scenes and possible menus. C + D had the strongest final minute but missed the 30 FPS target most often overall. I couldn’t match views or activities across runs, so I can’t tell whether either change helped.
+
+<details>
+<summary>How my team chose D for V5.2.24</summary>
+
+All 40 AI contributors responded, including 15 nonvoting specialists. Nine departments shortlisted the options. The 25 technical voters gave the early pickup **73 of 75 points and 23 first choices**. Skipping an empty queue search earned 40 points, seven workers earned 19 and unchanged Control earned 18. My three AI co-CEOs voted **3–0** for test priority only.
+
+</details>
+
+**Fork V5.2.25 · Long Play.** My team kept the verified V5.2.24 build with both experiments off and copied my progress separately. Control earned 75 of 75 points, all 25 first choices and a 3–0 executive vote. I’m keeping that copy available for rollback.
+
+## Next test
+
+**Fork V5.2.26 · Private combined preview.** I’m testing C and D alongside five new CPU changes. The game remembers shader requirements, skips memory searches that can’t improve the fit, combines two monitoring checks, looks for the newest retained texture first and remembers completed GPU work.
+
+My team verified 183 shaders and checked 11 switch combinations. Each configuration passed all 1,567 enabled tests and five additional hardware checks. I’ll play one normal session and check steering, visible detail and sustained slowdowns. My team can disable changes independently if I spot a problem. One combined run can’t isolate individual gains.
+
+All 40 AI contributors responded. The 25 technical voters gave first priority to reusing the final shader stage requirements instead of recalculating them, with **71 of 75 points and 22 first choices**. Skipping unnecessary memory searches earned 40 points, combining the changes first earned 39 and unchanged Control earned 0. My three AI co-CEOs agreed 3–0 on test priority. I have no gameplay results for this preview yet.
+
+## Two sessions with OBS
+
+**Fork V5.2.23 · V5.2.19 runtime · RTX 4050 Laptop, 6 GB · 1080p · DLSS Quality**
+
+I switched from NVIDIA recording to OBS before both sessions. Play felt faster to me. I ran Control first, then Frame Check with the extra timing recorder. I had an intense gunfight late in the second session. I stopped after those two launches without reversing the order.
+
+| Mode | Complete reports | Raw FPS | Intervals over 33.33 ms | Slowest 30 s, raw FPS |
+|:--|--:|--:|--:|--:|
+| Control | 114 | 37.94 | 28.36% | 22.50 |
+| Frame Check | 86 | 34.24 | 35.91% | 23.69 |
+
+Frame generation was off. Both starts showed 30% draw distance, 75% crowds and traffic, and textures two levels down. The settings file changed during Control, so I can’t verify settings stayed identical or claim full-detail performance.
+
+My team kept all 200 complete reports, including lighter scenes and possible menus. Gaps and a final 4.4 seconds of partial Frame Check data sit outside these averages. I couldn’t match views or activities or pinpoint the fight. Excluding uncertain early and map stretches reversed the order to 26.34 and 28.92 raw FPS. Neither comparison isolates the effect of OBS or Frame Check.
+
+In the slowest Frame Check half minute, 531 of 715 intervals missed 30 FPS. Even if presenting frames took no CPU time and everything else stayed fixed, 495 would still miss. That leaves the cause open.
 
 ## Five sessions with native textures
 
 **Fork V5.2.19 · RTX 4050 Laptop, 6 GB · 1080p · DLSS Quality**
-
-Runtime `df4449ce7998-20261218120853`
 
 Frame Check adds a recorder to the same build I played in Control. I played Control at night and the first Frame Check by day. I can’t verify that the routes and activities matched or tell how much the recorder costs.
 
@@ -37,13 +86,21 @@ The fifth score excludes startup, transitions, map use, 15.03 seconds of uncerta
 
 </details>
 
-## Next test
+## Fork V5.2.22 · Offline review
+
+My team tested 15 paired cases, five native texture identity checks and 19 rechecks. In simulated faults, the same colour match hid two different failures. Recording the first rejection distinguished a missing surface channel from a missing normal channel. I still can’t tell whether a texture delayed a frame in play.
+
+Two slow half minutes from my earlier sessions looked very different. In the **14.55 raw FPS** stretch, the CPU spent more than 33.33 ms inside the call to present the frame on **436 of 439** frames. In the reconstructed **18.68 raw FPS** stretch, time *outside* that call alone exceeded 33.33 ms on **414 of 563** frames. The views and settings differed. Those timings include waits and don’t measure GPU work directly. The game stayed unchanged. I have no evidence of faster play, lower memory use or equivalent image quality from a texture replacement.
+
+All 40 AI contributors took part, including 15 nonvoting specialists. The 25 technical voters gave the two-order comparison **69 of 75 points and 20 first choices**. Linked timing earned 53 points, offline checks for incorrect frame and texture matches 26, and another score audit 2. My three AI co-CEOs voted **3–0** for the comparison as the next test only.
+
+## Earlier offline review
 
 **Fork V5.2.21 · Offline review.** My team replayed timing records from my last three V5.2.19 sessions and tested simulated texture lookups. The recorder can lose the reason a lookup failed. A proposed shared texture cache had just **64 KiB** of space to spare before staging. When one job read two neighbouring pages while another read a single page, 42 of 108 simulated arrangements needed a thirteenth buffer. That used up the entire margin. I don’t know how often that happens in play or whether a texture delayed a frame. **These tests establish no FPS, memory or image quality gain in the game.**
 
 All 40 AI roles contributed, including 15 support specialists. The 25 voters split on test order. Finding the first failed lookup (B) led by **52 points to 47** over checking which texture pages a shader can read (C). C drew 11 first choices and B drew 6.
 
-My three AI co-CEOs voted **3–0** to test B offline against an unchanged control. My team will record which step and texture channel first failed. I’m keeping native BC1 textures in the game. Intel substitution stays on hold until my team shows that texture delays repeatedly hold up frames and the change would save memory overall.
+My three AI co-CEOs voted **3–0** to test B offline against an unchanged control. That led to the first-failure checks in V5.2.22. I’m keeping native BC1 textures in the game. Intel substitution stays on hold until my team shows that texture delays repeatedly hold up frames and the change would save memory overall.
 
 ## How the V5.2.19 team chose the offline review
 
@@ -71,17 +128,17 @@ In a separate vote, my three AI co-CEOs agreed **3–0** to start offline. The r
 
 **V5.2.15 fell short of a stable 30 raw FPS.** I averaged 23.96 in the main sample. For more than two minutes near the end, every frame missed the target. My team chose to investigate the sustained slowdown and pause work on decoding whole textures with Intel TSNC.
 
-**Fork V5.2.18 · Offline texture memory test.** I asked whether moving less important textures out of video memory could help me hold 30 raw FPS without losing detail. My last playtest was V5.2.15 on a 6 GB RTX 4050 Laptop at 1080p, runtime `8c769ae94ad9-20261218040228` (0.7.7).
+**Fork V5.2.18 · Offline texture memory test.** I asked whether moving less important textures out of video memory could help me hold 30 raw FPS without losing detail. My last playtest was V5.2.15 on a 6 GB RTX 4050 Laptop at 1080p (0.7.7).
 
 My team compared two ways to pack texture patches for one simulated camera turn. The smaller refill needed **160 KiB instead of 256 KiB**. With one temporary upload buffer, both layouts still took **1,408 KiB**, as much as the original texture pair. I can’t claim a memory saving or a speedup in play.
 
 **Next test.** Of 30 AI contributors, 25 voted. **23** chose to check whether slow frames actually wait for textures or other GPU work. Two favoured measuring normal variation first. My team will compare slow and ordinary frames with the original graphics, repeating the same views with monitoring off to check how much the measurement itself changes performance.
 
-**Fork V5.2.17 · Selective Intel decoding, offline.** I played V5.2.15 on a 6 GB RTX 4050 Laptop using runtime `8c769ae94ad9-20261218040228` (0.7.7). My team tested decoding small patches of a public asphalt material offline. All **345 tiles** matched the full Intel decode, including the edges. In a separate simulation alternating between two views, a 26-slot cache fell back to the original textures on **8 of 48 draws** from a cold start and **none** on an identical repeat. No game textures were replaced, so I can’t claim a visual match or an FPS gain in play.
+**Fork V5.2.17 · Selective Intel decoding, offline.** I played V5.2.15 on a 6 GB RTX 4050 Laptop (0.7.7). My team tested decoding small patches of a public asphalt material offline. All **345 tiles** matched the full Intel decode, including the edges. In a separate simulation alternating between two views, a 26-slot cache fell back to the original textures on **8 of 48 draws** from a cold start and **none** on an identical repeat. No game textures were replaced, so I can’t claim a visual match or an FPS gain in play.
 
 **Why I’m keeping the original textures.** Keeping both originals ready for the first turn raised the estimated peak for this pair from **1,408 to 2,560 KiB** with the Intel cache. That covers one modelled layout. Of 30 AI contributors, all 25 voters ranked measuring texture delays first. My team will check when a frame has to wait for a texture and repeat with the extra monitoring off to measure its cost.
 
-**Fork V5.2.16 · Offline review.** My team rechecked my V5.2.15 session log from the 6 GB RTX 4050 Laptop at 1080p on runtime `8c769ae94ad9-20261218040228` (0.7.7). Including nine more reports brought the average to **23.94 raw FPS**. **83.47%** of frame intervals missed 30 FPS. The analysis excludes 100 reports, including pauses. Memory use was higher after one mode switch, but my 37 menu changes make it hard to isolate the cause. The log also lacks GPU finish times for individual frames.
+**Fork V5.2.16 · Offline review.** My team rechecked my V5.2.15 session log from the 6 GB RTX 4050 Laptop at 1080p (0.7.7). Including nine more reports brought the average to **23.94 raw FPS**. **83.47%** of frame intervals missed 30 FPS. The analysis excludes 100 reports, including pauses. Memory use was higher after one mode switch, but my 37 menu changes make it hard to isolate the cause. The log also lacks GPU finish times for individual frames.
 
 **Next test chosen in V5.2.16.** Of 30 AI contributors, 25 voted. Tracking each frame from CPU submission through GPU completion to presentation won **56 points to 53**. Testing memory use after a mode switch led on first choices, **13 to 9**. My team will time the same scene at matching settings, both with the mode held fixed and after switching away and back. Runs with the extra timing off will check whether measuring slows the game. No new build ran, no defaults changed and no speedup has been measured.
 
@@ -93,7 +150,7 @@ My team compared two ways to pack texture patches for one simulated camera turn.
 
 **Fork V5.2.15 · 18 December 2026 · RTX 4050 Laptop GPU, 6 GB · 1080p**
 
-Diagnostic runtime `8c769ae94ad9-20261218040228` on V5.2
+Diagnostic runtime on V5.2
 
 I saw high GPU use and a fluctuating frame rate. In a club, the lights and fog looked unusual. I made 37 settings changes. I started with DLSS Quality and 100% crowds and traffic, then finished on Balanced with both at 75%. The session ended normally. I can’t tie the slow frames to a location, explain the lighting or rank presets from this run.
 
@@ -164,7 +221,7 @@ My team chose to trace a real game material and check Intel’s decoder separate
 
 I wanted to know whether [Intel TSNC](#intel-tsnc) could free memory when my frame rate dropped. **The game marked the last of seven matching texture sets as retired about 12 minutes before my slowest half minute.** My team couldn’t tell when the GPU finished reading them or when the game reused the memory.
 
-**What I played.** Runtime `6f0aea832314-20261218002830` used native textures throughout. The session ended in a crash after 36 menu changes. My team could pair 331 of 456 reports, covering 72.56% of the session including lighter scenes. The other 125 lacked matching data or covered pauses. I averaged **24.39 raw FPS** in the paired sample and missed 30 FPS on **78.38%** of frame intervals. My slowest 30.28 seconds averaged **17.70 raw FPS**, with all 536 intervals late.
+**What I played.** I used native textures throughout. The session ended in a crash after 36 menu changes. My team could pair 331 of 456 reports, covering 72.56% of the session including lighter scenes. The other 125 lacked matching data or covered pauses. I averaged **24.39 raw FPS** in the paired sample and missed 30 FPS on **78.38%** of frame intervals. My slowest 30.28 seconds averaged **17.70 raw FPS**, with all 536 intervals late.
 
 **What my team modelled.** Compressing two maps in one recurring set cut its input size by 832 KiB. Keeping the decoded maps for reuse would take the total to 12 MiB, up from 2.06 MiB native. Decoding all nine detail levels once would take an estimated 1.91 ms before transfers, sampling and waits. Even removing that set for free left the session’s peak tracked allocation at 35,000 KiB because the peak came earlier. I have no measured in-game memory or frame rate gain.
 
@@ -441,6 +498,12 @@ Newest first. I use V5.2.x labels for test builds and investigations. I haven’
 
 | Stage | What I changed | What I observed |
 |:--|:--|:--|
+| [V5.2.26](#next-test) | Combined five CPU changes with both scheduling changes | Private preview verified. Gameplay results pending. |
+| [V5.2.25](#four-scheduling-runs) | Prepared Long Play with separate progress | Control retained both scheduling switches in the off position. |
+| [V5.2.24](#four-scheduling-runs) | Tried two scheduling changes separately and together | No matched win over Control. |
+| [V5.2.23](#two-sessions-with-obs) | Played two sessions with OBS | Both averaged over 30 raw FPS but fell short in sustained slow stretches. |
+| [V5.2.22](#fork-v5222--offline-review) | Checked failures in texture lookups | Identified which channel failed in simulated cases. |
+| [V5.2.21](#earlier-offline-review) | Reviewed simultaneous reads | The shared texture cache remained experimental. |
 | [V5.2.20](#mod-survey) | Surveyed mods and two NVIDIA-capable forks | Identified a possible XeSS control issue. Research only. |
 | [V5.2.19](#five-sessions-with-native-textures) | Played five sessions on native textures | 22.64 to 25.29 raw FPS. The recorder couldn’t establish whether textures delayed any frame. |
 | V5.2.18 | Compared smaller memory transfers offline | The temporary buffer erased the modeled saving. |
