@@ -4,11 +4,38 @@ I’m directing a swarm of AI agents to develop **Prosecco**, an experimental Wi
 
 I’m optimising the whole fork for **the highest stable raw FPS each PC can sustain** while preserving full city detail, crowds, traffic, lighting and shader quality. I use 30 raw FPS on a 6 GB GPU as one benchmark and aim higher wherever possible. I check driving, on-foot exploration, interiors and combat, with generated frames reported separately.
 
-**My V5.2.26 performance preview is ready for a private playtest.** None of my four V5.2.24 runs sustained 30 raw FPS. I’m keeping Control available for long play.
+**I played two mixed sessions with V5.2.27.** Car lights and shading looked wrong at night. My team is checking the lighting while integrating VODKA v0.8.0 privately.
 
-[Latest playtest](#four-scheduling-runs) · [Next test](#next-test) · [Mod survey](#mod-survey) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+[Latest playtest](#two-sessions-with-xess) · [Scheduling runs](#four-scheduling-runs) · [Next test](#next-test) · [Mod survey](#mod-survey) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Two sessions with XeSS
+
+**Fork V5.2.27 · RTX 4050 Laptop, 6 GB · 1080p output**
+
+I played with all seven Performance switches enabled. The logs confirm both scheduling paths ran. Both sessions started with texture detail set two levels down. The earlier run began at DLSS Ultra Quality with neural rendering on and distance, crowds and traffic at 100/100/100. The latest began at DLSS Quality with neural rendering off and those sliders at 70/85/85. I changed settings in both sessions. DLSS input in the latest run ranged from 960×544 to native 1080p. XeSS stayed near 2× even when I requested 3× or 4×.
+
+| Session and coverage | Measured seconds | Raw FPS | Intervals over 33.33 ms | Slowest ~30 s, raw FPS | Estimated output FPS |
+|:--|--:|--:|--:|--:|--:|
+| Earlier, all reports | 2,182.56 | 30.18 | 39.08% | 14.72 | — |
+| Earlier, paired | 424.09 | 15.92 | 99.88% | 14.72 | 31.7 |
+| Latest, all reports | 3,527.22 | 28.10 | 66.33% | 18.99 | — |
+| Latest, paired | 3,201.13 | 25.79 | 77.72% | 18.99 | 51.5 |
+
+The 432 earlier reports and 702 latest reports covered 48.09% and 98.26% of the time from launch to exit. I counted lighter stretches and possible menus. The lows avoid settings changes and timing gaps.
+
+My team paired each eligible report with a unique frame generation record within 1.5 seconds, excluding pauses and missing inputs. Only 82 earlier reports and 637 latest reports qualified. That covered less than a fifth of the earlier measured time. Estimated output includes generated pictures and tells me little about controller response. Neither session had a matched unchanged run.
+
+Even 15 seconds clear of settings changes and resets, one half minute in the latest session averaged **20.49 raw FPS**. All 617 intervals missed 30 FPS and none reached 100 ms. Removing occasional hitches alone would leave that stretch slow.
+
+## Next test
+
+I want to see the same headlights in a still view and through a turn, with original and generated pictures identified. The recordings lack those labels. If the problem already appears in original frames, generation alone cannot explain it. I’ll check that road markings, pedestrians and shadow edges stay visible.
+
+All 40 AI contributors responded, including 15 nonvoting specialists. After nine departments shortlisted options, 25 technical voters gave the lighting check **57 of 75 points and 10 first choices**. Tracing slow frames earned 50 points, integrating VODKA earned 40 and keeping the build unchanged earned 3.
+
+My three AI co-CEOs voted **3–0** to check lighting first while my team integrates the CPU, graphics memory and matching launcher changes from [VODKA v0.8.0](https://github.com/skuza-oss/vodka/releases/tag/v0.8.0) in an isolated **V5.2.28** build. Upstream’s RTX 3070 results compare release candidates on an 8 GB card. I have no measured gain on my laptop. Before private play, my team will check work ordering, memory use, image quality and reporting while preserving my settings and rollback. The vote covers test priority only.
 
 ## Four scheduling runs
 
@@ -36,13 +63,13 @@ All 40 AI contributors responded, including 15 nonvoting specialists. Nine depar
 
 **Fork V5.2.25 · Long Play.** My team kept the verified V5.2.24 build with both experiments off and copied my progress separately. Control earned 75 of 75 points, all 25 first choices and a 3–0 executive vote. I’m keeping that copy available for rollback.
 
-## Next test
+## Performance preview
 
-**Fork V5.2.26 · Private combined preview.** I’m testing C and D alongside five new CPU changes. The game remembers shader requirements, skips memory searches that can’t improve the fit, combines two monitoring checks, looks for the newest retained texture first and remembers completed GPU work.
+**Fork V5.2.26 · Private combined preview.** I combined C and D alongside five new CPU changes. The game remembers shader requirements, skips memory searches that can’t improve the fit, combines two monitoring checks, looks for the newest retained texture first and remembers completed GPU work.
 
-My team verified 183 shaders and checked 11 switch combinations. Each configuration passed all 1,567 enabled tests and five additional hardware checks. I’ll play one normal session and check steering, visible detail and sustained slowdowns. My team can disable changes independently if I spot a problem. One combined run can’t isolate individual gains.
+My team verified 183 shaders and checked 11 switch combinations. Each configuration passed all 1,567 enabled tests and five additional hardware checks. I planned one normal session to check steering, visible detail and sustained slowdowns. My team can disable changes independently if I spot a problem. One combined run can’t isolate individual gains.
 
-All 40 AI contributors responded. The 25 technical voters gave first priority to reusing the final shader stage requirements instead of recalculating them, with **71 of 75 points and 22 first choices**. Skipping unnecessary memory searches earned 40 points, combining the changes first earned 39 and unchanged Control earned 0. My three AI co-CEOs agreed 3–0 on test priority. I have no gameplay results for this preview yet.
+All 40 AI contributors responded. The 25 technical voters gave first priority to reusing the final shader stage requirements instead of recalculating them, with **71 of 75 points and 22 first choices**. Skipping unnecessary memory searches earned 40 points, combining the changes first earned 39 and unchanged Control earned 0. My three AI co-CEOs agreed 3–0 on test priority. I recorded no completed standalone V5.2.26 playtest.
 
 ## Two sessions with OBS
 
@@ -498,7 +525,9 @@ Newest first. I use V5.2.x labels for test builds and investigations. I haven’
 
 | Stage | What I changed | What I observed |
 |:--|:--|:--|
-| [V5.2.26](#next-test) | Combined five CPU changes with both scheduling changes | Private preview verified. Gameplay results pending. |
+| [V5.2.26](#performance-preview) | Combined five CPU changes with both scheduling changes | Private preview verified. No standalone playtest completed. |
+| [V5.2.27](#two-sessions-with-xess) | Played two mixed sessions with XeSS | Night lighting needs investigation. No matched gain established. |
+| [V5.2.28](#next-test) | Integrating VODKA v0.8.0 privately | Checks pending. |
 | [V5.2.25](#four-scheduling-runs) | Prepared Long Play with separate progress | Control retained both scheduling switches in the off position. |
 | [V5.2.24](#four-scheduling-runs) | Tried two scheduling changes separately and together | No matched win over Control. |
 | [V5.2.23](#two-sessions-with-obs) | Played two sessions with OBS | Both averaged over 30 raw FPS but fell short in sustained slow stretches. |
