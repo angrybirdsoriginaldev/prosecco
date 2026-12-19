@@ -6,9 +6,31 @@ I’m optimising the whole fork for **the highest stable raw FPS each PC can sus
 
 **I played two sessions with V5.2.28 after the VODKA v0.8.0 merge.** The first felt quite smooth and the graphics looked much better. The slowest qualifying half minutes averaged 13.79 and 12.56 raw FPS. I want to improve consistency while keeping that image quality.
 
-[Latest playtest](#frame-consistency-after-the-vodka-v080-merge) · [Scheduling runs](#four-scheduling-runs) · [Earlier V5.2.27 decision](#earlier-v5227-decision) · [Mod survey](#mod-survey) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
+[Latest camera test](#downtown-camera-test) · [Latest playtest](#frame-consistency-after-the-vodka-v080-merge) · [Scheduling runs](#four-scheduling-runs) · [Earlier V5.2.27 decision](#earlier-v5227-decision) · [Mod survey](#mod-survey) · [Build history](#build-history) · [Earlier gameplay](#gameplay-results) · [Earlier votes](#earlier-votes)
 
 This page tracks development progress only. My 6 GB GPU is below upstream’s published minimum.
+
+## Downtown camera test
+
+**V5.2.30 averaged 23.56 raw FPS with both CPU changes enabled and 23.30 with both off.** The faster option switched when I reversed the order. Every flight exceeded background activity limits, so I can’t claim a reliable gain.
+
+I used the V5.2.2 VIrage adapter to fly 300 metres downtown in one minute, switching from noon to night halfway. I kept the Series X preset, 1080p DLSS Balanced, 70% draw distance, full crowds and traffic, textures two steps down and XeSS 2×. Raw FPS excludes generated pictures. This camera route can’t tell me how driving feels or whether headlights look right.
+
+I stopped the cold attempt during loading, then seeded an isolated cache with validated local pipeline files. The cache evolved across runs. I counted only complete five-second reports inside the route. The final control had a 1.55-second camera sampling gap.
+
+| Run in order | Raw FPS | Over 33.33 ms | Slowest ~30 s (raw FPS) | Coverage |
+|---|---:|---:|---:|---:|
+| Warm-up | 21.31 | 82.0% | 18.10 | 83.7% |
+| Control | 23.81 | 92.6% | 23.05 | 92.2% |
+| Both on | 23.69 | 88.6% | 22.40 | 92.1% |
+| Both on | 23.43 | 93.3% | 22.70 | 92.0% |
+| Control | 22.79 | 91.4% | 20.09 | 92.0% |
+
+Even the pass with no pipeline stall warnings averaged only 23.43 raw FPS. All 4,200 eligible memory samples from the four comparison runs hit the GPU budget, but none recorded an allocation refusal. Neither finding identifies what delayed the frames.
+
+**Next test · V5.2.31.** I’m targeting **28 raw FPS** while keeping 30 as a reference. The earlier counters can’t tell me how often I missed 28. I want to measure those misses and the slowest half minutes in both orders with the same graphics.
+
+All 40 AI contributors responded and nine departments shortlisted proposals. All 25 technical voters ranked the combined test first (75/75 points). The three leads approved one private build and a VIrage comparison 3–0. The team will prioritise work blocking graphics submission, release empty geometry memory sooner under pressure and avoid copying validated pipeline data during loading. No gameplay defaults have changed.
 
 ## Fork V5.2.29 · Pre-build review
 
